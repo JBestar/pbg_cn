@@ -273,15 +273,33 @@
     if (veil) scheduleVeilHide(veil);
   }
 
+  function isBetPageVisible() {
+    var page = $('pageBet');
+    return !!(page && !page.hidden);
+  }
+
   function renderVeil() {
     var veil = $('betVeil');
     if (!veil) return;
     var Anim = window.PBGM_LotteryAnim;
     if (Anim && typeof Anim.isDebug === 'function' && Anim.isDebug()) return;
+
     var closed = !state.canBet && state.round > 0;
     var cycleActive = Anim && typeof Anim.isCycleActive === 'function' && Anim.isCycleActive();
+    var wantVeil = !!(closed || cycleActive);
+
+    /* 설명서/기록/설정 등: keep the cycle running, but never cover those pages. */
+    if (!isBetPageVisible()) {
+      clearTimeout(state.veilTimer);
+      veil.hidden = true;
+      veil.classList.remove('is-leave');
+      state.veilOn = wantVeil;
+      syncLotteryAnim();
+      return;
+    }
+
     /* Keep veil for whole cycle: default → play await → rail → 1.5s hold */
-    if (closed || cycleActive) {
+    if (wantVeil) {
       clearTimeout(state.veilTimer);
       veil.hidden = false;
       veil.classList.remove('is-leave');
@@ -295,6 +313,19 @@
       return;
     }
     releaseVeil();
+  }
+
+  /** Called from app showPage — veil only belongs on the betting screen. */
+  function onPage(visible) {
+    if (!visible) {
+      var veil = $('betVeil');
+      if (veil) {
+        clearTimeout(state.veilTimer);
+        veil.hidden = true;
+        veil.classList.remove('is-leave');
+      }
+    }
+    renderVeil();
   }
 
   function markSpan(isP) {
@@ -752,12 +783,14 @@
       var roundEl = $('betLiveRound');
       if (roundEl) {
         var roundRoom = Math.max(24, live.clientWidth - countWrap.offsetWidth - 48);
+        /* Round number stays at original scale (match countdown), not 1.4×. */
         shrinkFont(roundEl, countSize, roundRoom);
       }
       if (meta) {
         var label = meta.querySelector('[data-i18n="betLiveRound"]') || meta.firstElementChild;
         if (label && label !== roundEl) {
-          var labelSize = Math.max(8, Math.floor(countSize * 0.55));
+          /* Label only: 1.4× the former countSize×0.55 size. */
+          var labelSize = Math.max(8, Math.floor(countSize * 0.55 * 1.4));
           shrinkFont(label, labelSize, Math.max(24, live.clientWidth * 0.28));
         }
       }
@@ -767,7 +800,8 @@
     var chips = $('betPrevChips');
     var prev = document.querySelector('#pageBet .m-bet-prev');
     if (prev && title && chips && prev.clientHeight > 16) {
-      var titleSize = Math.max(8, Math.floor(prev.clientHeight * 0.22));
+      /* Title (round + 회차): was 0.22 of height, now 1.4× that. */
+      var titleSize = Math.max(8, Math.floor(prev.clientHeight * 0.22 * 1.4));
       shrinkFont(title, titleSize, title.clientWidth);
       var result = chips.querySelector('.m-bet-result');
       if (result && prev.clientHeight > 8) {
@@ -917,6 +951,7 @@
     sync: sync,
     fitAmountFont: fitAmountFont,
     applyI18n: applyI18nStatic,
+    onPage: onPage,
     reset: function () {
       state.round = 0;
       state.roundTotal = 0;

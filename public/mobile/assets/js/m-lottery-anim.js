@@ -7,11 +7,16 @@
 
   var PLAY_SRC = 'assets/img/pbg/lottery_play.gif';
   var BALL_STAGGER_MS = 1400;
-  var BALL_FLIGHT_MS = 1200;
+  var BALL_FLIGHT_MS = 1500;
+  /* Stagger must be ≥ flight, or the next ball cancels the previous RAF and leaves its slot hidden. */
+  var BALL_GAP_MS = 80;
   var END_BUFFER_MS = 300;
   var TOTAL_BALLS = 6;
   /* After rail ends, keep veil this long then release to bet UI */
   var POST_RAIL_HOLD_MS = 1500;
+  /* After play GIF starts, wait then slide current balls → before row */
+  var SLIDE_TO_BEFORE_DELAY_MS = 200;
+  var SLIDE_TO_BEFORE_MS = 500;
   /* Miniview #lotteryResult uses 45px sprite balls from sp_miniview.png */
   var LOT_BALL_PX = 45;
 
@@ -35,6 +40,8 @@
   var _railRunning = false;
   var _countdownCleared = false;
   var _movedToBefore = false;
+  var _slidingToBefore = false;
+  var _slideScheduled = false;
   var _gifArmedForRound = null;
   var _phase = PHASE_IDLE;
   var _awaitRound = 0;
@@ -42,6 +49,24 @@
   var _rafId = 0;
   var _timers = [];
   var _debugActive = false;
+  /* In-flight ball: shared flyer means only one path at a time. */
+  var _activeFlight = null;
+
+  function ballStaggerMs() {
+    return Math.max(BALL_STAGGER_MS, BALL_FLIGHT_MS + BALL_GAP_MS);
+  }
+
+  function settleActiveFlight() {
+    if (!_activeFlight) return;
+    if (_activeFlight.rafId) {
+      cancelAnimationFrame(_activeFlight.rafId);
+    }
+    if (_activeFlight.slotEl) {
+      _activeFlight.slotEl.style.visibility = '';
+    }
+    _rafId = 0;
+    _activeFlight = null;
+  }
 
   function I18N() { return window.PBGM_I18N; }
   function $(id) { return document.getElementById(id); }
@@ -133,6 +158,7 @@
   function clearTimers() {
     for (var i = 0; i < _timers.length; i++) clearTimeout(_timers[i]);
     _timers = [];
+    settleActiveFlight();
     if (_rafId) {
       cancelAnimationFrame(_rafId);
       _rafId = 0;
@@ -212,15 +238,18 @@
     }
 
     var ratioSum = rA + rB;
+    /* Stage has 5px black lips top/bottom for the red frame. */
+    var framePadY = 10;
     var widthPx = availW;
     if (ratioSum > 0) {
-      var fullH = availW * ratioSum;
+      var fullH = availW * ratioSum + framePadY;
       if (fullH > availH + 0.5) {
-        widthPx = availH / ratioSum;
+        widthPx = (availH - framePadY) / ratioSum;
       }
     }
 
-    widthPx = Math.max(120, Math.min(availW, widthPx));
+    /* Shrink vs full width so the red frame + black corners read clearly. */
+    widthPx = Math.max(120, Math.min(availW, widthPx) * 0.92);
     stage.style.width = Math.round(widthPx) + 'px';
     fitBallSize();
   }
@@ -241,7 +270,16 @@
     return html;
   }
 
-  /** Miniview: clone #lotteryResult → #beforeResult (strip ids) */
+  function resetResultSlideStyles() {
+    var cur = $('mLotteryResult');
+    if (!cur) return;
+    cur.classList.remove('is-sliding');
+    cur.style.transition = '';
+    cur.style.transform = '';
+    cur.style.zIndex = '';
+  }
+
+  /** Instant commit (no motion) — used when rail must start mid-slide. */
   function moveCurrentResultToBefore() {
     var cur = $('mLotteryResult');
     var before = $('mLotteryBefore');
@@ -252,6 +290,81 @@
     for (var i = 0; i < withId.length; i++) withId[i].removeAttribute('id');
     before.innerHTML = '';
     while (clone.firstChild) before.appendChild(clone.firstChild);
+    resetResultSlideStyles();
+  }
+
+  function commitResultChildrenToBefore() {
+    var cur = $('mLotteryResult');
+    var before = $('mLotteryBefore');
+    if (!cur || !before) return;
+    before.innerHTML = '';
+    while (cur.firstChild) before.appendChild(cur.firstChild);
+    var withId = before.querySelectorAll('[id]');
+    for (var i = 0; i < withId.length; i++) withId[i].removeAttribute('id');
+    resetResultSlideStyles();
+  }
+
+  /**
+   * Parallel slide: #mLotteryResult row translates down onto #mLotteryBefore,
+   * then nodes are committed into before and the result row is cleared.
+   */
+  function animateCurrentResultToBefore() {
+    var cur = $('mLotteryResult');
+    var before = $('mLotteryBefore');
+    if (_movedToBefore || _slidingToBefore) return;
+    if (!cur || !before || !cur.children.length) {
+      _movedToBefore = true;
+      _slidingToBefore = false;
+      return;
+    }
+
+    _slidingToBefore = true;
+    /* Keep previous-row balls in place; current row slides on top (z-index). */
+
+    var dy = before.getBoundingClientRect().top - cur.getBoundingClientRect().top;
+    cur.classList.add('is-sliding');
+    cur.style.transition = 'none';
+    cur.style.transform = 'translateY(0px)';
+    cur.style.zIndex = '3';
+    void cur.offsetWidth;
+    cur.style.transition = 'transform ' + SLIDE_TO_BEFORE_MS + 'ms ease-in-out';
+    cur.style.transform = 'translateY(' + dy + 'px)';
+
+    later(function () {
+      if (!_slidingToBefore) return;
+      commitResultChildrenToBefore();
+      _slidingToBefore = false;
+      _movedToBefore = true;
+    }, SLIDE_TO_BEFORE_MS + 30);
+  }
+
+  /** Schedule slide once play/mixing has started; safe to call every sync tick. */
+  function scheduleSlideCurrentToBefore() {
+    if (_movedToBefore || _slidingToBefore || _slideScheduled) return;
+    var cur = $('mLotteryResult');
+    if (!cur || !cur.children.length) {
+      _movedToBefore = true;
+      return;
+    }
+    _slideScheduled = true;
+    later(function () {
+      _slideScheduled = false;
+      if (_movedToBefore || _slidingToBefore) return;
+      animateCurrentResultToBefore();
+    }, SLIDE_TO_BEFORE_DELAY_MS);
+  }
+
+  /** Snap any in-flight slide so rail can empty the result row. */
+  function ensureMovedToBeforeSync() {
+    if (_movedToBefore && !_slidingToBefore) return;
+    _slideScheduled = false;
+    if (_slidingToBefore || ($('mLotteryResult') && $('mLotteryResult').children.length)) {
+      commitResultChildrenToBefore();
+    }
+    _slidingToBefore = false;
+    _movedToBefore = true;
+    emptyCurrentResult();
+    resetResultSlideStyles();
   }
 
   function emptyCurrentResult() {
@@ -418,13 +531,13 @@
   var MV_BOX_W = 395;
   var MV_BOX_H = 265;
   var MV_RAIL = [
-    { x: 175, y: -5 },
-    { x: -50, y: 5 },
-    { x: -20, y: 300 },
-    { x: 345, y: 210 },
+    { x: 175, y: -10 },
+    { x: -40, y: 15 },
+    { x: -20, y: 280 },
+    { x: 290, y: 215 },
   ];
   /* Fraction of flight spent on miniview rail (P0→P3); rest goes to result slot */
-  var RAIL_FRAC = 0.78;
+  var RAIL_FRAC = 0.8;
 
   /**
    * Rail P0–P3 = miniview path scaled into .m-lottery-machine;
@@ -486,10 +599,9 @@
       var stage = $('mLotteryStage');
       var result = $('mLotteryResult');
       if (!flyer || !stage || !result) return;
-      if (_rafId) {
-        cancelAnimationFrame(_rafId);
-        _rafId = 0;
-      }
+      /* Finish prior ball into its slot before reusing the single flyer. */
+      settleActiveFlight();
+      hideFlyer();
       fitBallSize();
       var ballSize = currentBallSize();
       var path = pathForSlot(index);
@@ -512,6 +624,9 @@
       var slotEl = document.getElementById(ballId);
       if (slotEl) slotEl.style.visibility = 'hidden';
 
+      var flight = { slotEl: slotEl, rafId: 0 };
+      _activeFlight = flight;
+
       var t0 = performance.now();
       function step(now) {
         if (animGen !== _animGen) {
@@ -524,14 +639,18 @@
         var pos = sampleFlight(path, e);
         flyer.style.transform = 'translate(' + pos.x + 'px,' + pos.y + 'px)';
         if (t < 1) {
-          _rafId = requestAnimationFrame(step);
+          flight.rafId = requestAnimationFrame(step);
+          _rafId = flight.rafId;
           return;
         }
+        flight.rafId = 0;
         _rafId = 0;
+        if (_activeFlight === flight) _activeFlight = null;
         hideFlyer();
         if (slotEl) slotEl.style.visibility = '';
       }
-      _rafId = requestAnimationFrame(step);
+      flight.rafId = requestAnimationFrame(step);
+      _rafId = flight.rafId;
     }, delayMs);
   }
 
@@ -585,7 +704,10 @@
   function resetCycleFlags() {
     _countdownCleared = false;
     _movedToBefore = false;
+    _slidingToBefore = false;
+    _slideScheduled = false;
     _gifArmedForRound = null;
+    resetResultSlideStyles();
   }
 
   function finishCycle() {
@@ -617,11 +739,11 @@
   function armPlayPhase(forceRestartGif) {
     if (!_awaitRound) _awaitRound = resolveAwaitRound();
     _phase = PHASE_AWAIT;
-    if (!_movedToBefore) {
-      moveCurrentResultToBefore();
-      _movedToBefore = true;
+    /* Mixing GIF first; current balls then slide parallel down into before. */
+    scheduleSlideCurrentToBefore();
+    if (_movedToBefore && !_slidingToBefore) {
+      emptyCurrentResult();
     }
-    emptyCurrentResult();
     setRoundTitle(_awaitRound);
     if (forceRestartGif || _gifArmedForRound !== _awaitRound) {
       _gifArmedForRound = _awaitRound;
@@ -646,23 +768,21 @@
     clearTimers();
     hideFlyer();
 
-    /* Miniview updateResult: move current→before unless already done at 10s */
-    if (!_movedToBefore) {
-      moveCurrentResultToBefore();
-      _movedToBefore = true;
-    }
-    emptyCurrentResult();
+    /* Finish any pending result→before slide before new balls land. */
+    ensureMovedToBeforeSync();
     setRoundTitle(r);
     showPlayGif(false);
     fitStage();
 
     var list = drawBallList(draw);
+    var stagger = ballStaggerMs();
     for (var i = 0; i < list.length; i++) {
-      flyBall(list[i].n, i, list[i].kind, animGen, i * BALL_STAGGER_MS, BALL_FLIGHT_MS);
+      flyBall(list[i].n, i, list[i].kind, animGen, i * stagger, BALL_FLIGHT_MS);
     }
 
     later(function () {
       if (animGen !== _animGen) return;
+      settleActiveFlight();
       _railRunning = false;
       _phase = PHASE_HOLD;
       showDefaultImg();
@@ -675,7 +795,7 @@
         if (animGen !== _animGen) return;
         finishCycle();
       }, POST_RAIL_HOLD_MS);
-    }, BALL_STAGGER_MS * (TOTAL_BALLS - 1) + BALL_FLIGHT_MS + END_BUFFER_MS);
+    }, stagger * (TOTAL_BALLS - 1) + BALL_FLIGHT_MS + END_BUFFER_MS);
   }
 
   /**
@@ -880,10 +1000,23 @@
     setRoundTitle(0);
   }
 
+  function applyI18n() {
+    if (I18N() && typeof I18N().applyStatic === 'function') {
+      var ready = $('mLotteryReady');
+      if (ready) I18N().applyStatic(ready);
+      var tit = $('mLotteryTit');
+      if (tit) I18N().applyStatic(tit);
+      var tit2 = $('mLotteryTit2');
+      if (tit2) I18N().applyStatic(tit2);
+    }
+    updateReadyOverlay();
+  }
+
   window.PBGM_LotteryAnim = {
     sync: sync,
     reset: reset,
     fit: fitStage,
+    applyI18n: applyI18n,
     debugRun: debugRun,
     closeDebug: closeDebug,
     isDebug: function () { return _debugActive; },

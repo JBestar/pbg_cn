@@ -180,6 +180,9 @@
       appMain.classList.toggle('m-app-main--detail', detailBg);
       appMain.classList.toggle('m-app-main--bets-light', betsLight);
     }
+    if (Bet && typeof Bet.onPage === 'function') {
+      Bet.onPage(name === 'bet');
+    }
   }
 
   function renderError() {
@@ -669,6 +672,8 @@
       if (Bet && typeof Bet.applyI18n === 'function') Bet.applyI18n();
       if (Hist && typeof Hist.applyI18n === 'function') Hist.applyI18n();
       if (Mgmt && typeof Mgmt.applyI18n === 'function') Mgmt.applyI18n();
+      var AnimI18n = window.PBGM_LotteryAnim;
+      if (AnimI18n && typeof AnimI18n.applyI18n === 'function') AnimI18n.applyI18n();
       if (state.homeReady && state.token) {
         refreshPatternBox();
         loadTicker();
@@ -824,7 +829,7 @@
     Nav.onPage(function (page) {
       if (page === 'manual') {
         showPage('manual');
-        /* Debug lottery anim on 설명서 — disabled
+        /* Lottery anim debug — disabled
         var Anim = window.PBGM_LotteryAnim;
         if (Anim && typeof Anim.debugRun === 'function') {
           var latest = (Draws && typeof Draws.getLatest === 'function') ? Draws.getLatest() : null;
@@ -833,10 +838,11 @@
         */
         return;
       }
-      /* Debug lottery anim cleanup — disabled with debugRun above
-      var Anim = window.PBGM_LotteryAnim;
-      if (Anim && typeof Anim.isDebug === 'function' && Anim.isDebug() && typeof Anim.closeDebug === 'function') {
-        Anim.closeDebug(true);
+      /* Lottery anim debug leave — disabled
+      var AnimLeave = window.PBGM_LotteryAnim;
+      if (AnimLeave && typeof AnimLeave.isDebug === 'function' && AnimLeave.isDebug()
+        && typeof AnimLeave.closeDebug === 'function') {
+        AnimLeave.closeDebug(true);
       }
       */
       showPage(page);

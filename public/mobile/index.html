@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@500;700;800&family=Noto+Sans+SC:wght@500;700;800&family=Noto+Sans+TC:wght@500;700;800&display=swap" />
   <link rel="stylesheet" href="assets/css/mobile.css?v=3" />
   <link rel="stylesheet" href="assets/css/m-home.css?v=18" />
-  <link rel="stylesheet" href="assets/css/m-bet.css?v=68" />
+  <link rel="stylesheet" href="assets/css/m-bet.css?v=81" />
   <link rel="stylesheet" href="assets/css/m-mgmt.css?v=59" />
 </head>
 <body>
@@ -636,13 +636,13 @@
             <div class="m-lottery-ready" id="mLotteryReady">
               <div class="m-lottery-ready-box">
                 <div class="m-lottery-ready-time" id="mLotteryReadyTime">
-                  <em class="minute" id="mLotteryReadyMin">0</em>분
-                  <em class="second" id="mLotteryReadySec">00</em>초 후
-                  <span id="mLotteryReadyNextRound">-</span> 회차 결과 발표
+                  <em class="minute" id="mLotteryReadyMin">0</em><span data-i18n="lotReadyMinUnit">분</span>
+                  <em class="second" id="mLotteryReadySec">00</em><span data-i18n="lotReadySecUnit">초 후 </span>
+                  <span data-i18n="lotReadyRoundBefore"></span><span id="mLotteryReadyNextRound">-</span><span data-i18n="lotReadyAnnounce"> 회차 결과 발표</span>
                 </div>
                 <div class="m-lottery-ready-result">
-                  [<span id="mLotteryReadyLastRound">-</span>회차] 결과는<br>
-                  [<span id="mLotteryReadyLastResult">-</span>] 입니다.
+                  <span class="m-lottery-ready-brkt">[</span><span data-i18n="lotReadyRoundBefore"></span><span id="mLotteryReadyLastRound">-</span><span data-i18n="lotReadyRoundAfter">회차</span><span class="m-lottery-ready-brkt">]</span><span data-i18n="lotReadyResultMid"> 결과는</span><br>
+                  <span class="m-lottery-ready-brkt m-lottery-ready-brkt--lg">[</span><span id="mLotteryReadyLastResult">-</span><span class="m-lottery-ready-brkt m-lottery-ready-brkt--lg">]</span><span data-i18n="lotReadyResultEnd"> 입니다.</span>
                 </div>
               </div>
             </div>
@@ -656,10 +656,10 @@
             />
             <!-- Mirror powerball #lotteryResultBox layout (392×265) -->
             <div class="m-lottery-tit" id="mLotteryTit">
-              <span class="lastRound" id="mLotteryRoundTit">-</span> 회차 결과
+              <span data-i18n="lotBoardRoundBefore"></span><span class="lastRound" id="mLotteryRoundTit">-</span><span data-i18n="lotBoardResultSuffix"> 회차 결과</span>
             </div>
             <div class="m-lottery-result" id="mLotteryResult"></div>
-            <div class="m-lottery-tit2" id="mLotteryTit2">이전 회차 결과</div>
+            <div class="m-lottery-tit2" id="mLotteryTit2" data-i18n="lotBoardPrevResult">이전 회차 결과</div>
             <div class="m-lottery-before" id="mLotteryBefore"></div>
           </div>
           <div class="m-lottery-flyer" id="mLotteryFlyer" hidden></div>
@@ -710,13 +710,13 @@
 
   <div class="m-toast" id="mToast" hidden role="status" aria-live="polite"></div>
 
-  <script src="assets/js/m-i18n.js?v=26"></script>
+  <script src="assets/js/m-i18n.js?v=30"></script>
   <script src="assets/js/m-draws.js?v=3"></script>
   <script src="assets/js/m-nav.js?v=3"></script>
-  <script src="assets/js/m-lottery-anim.js?v=11"></script>
-  <script src="assets/js/m-bet.js?v=46"></script>
+  <script src="assets/js/m-lottery-anim.js?v=17"></script>
+  <script src="assets/js/m-bet.js?v=50"></script>
   <script src="assets/js/m-hist.js?v=5"></script>
   <script src="assets/js/m-mgmt.js?v=31"></script>
-  <script src="assets/js/m-app.js?v=36"></script>
+  <script src="assets/js/m-app.js?v=40"></script>
 </body>
 </html>

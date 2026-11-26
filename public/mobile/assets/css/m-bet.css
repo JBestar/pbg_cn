@@ -76,9 +76,33 @@
   display: inline-flex;
   align-items: baseline;
   gap: 0.35em;
-  font-size: 12px;
+  font-size: 16.8px; /* label only: was 12px × 1.4 */
   font-weight: 700;
   color: rgba(220, 232, 255, 0.85);
+}
+
+.m-bet-live-meta:lang(ko),
+.m-bet-live-meta:lang(ko) .m-font-ko {
+  font-family: 'Pretendard', 'Inter', 'Noto Sans SC', 'Noto Sans TC', sans-serif;
+}
+
+.m-bet-live-meta:lang(en),
+.m-bet-live-meta:lang(en) .m-font-ko {
+  font-family: 'Inter', 'Pretendard', 'Noto Sans SC', 'Noto Sans TC', sans-serif;
+}
+
+.m-bet-live-meta:lang(zh-CN),
+.m-bet-live-meta:lang(zh),
+.m-bet-live-meta:lang(zh-CN) .m-font-ko,
+.m-bet-live-meta:lang(zh) .m-font-ko {
+  font-family: 'Noto Sans SC', 'Inter', 'Pretendard', 'Noto Sans TC', sans-serif;
+}
+
+.m-bet-live-meta:lang(zh-TW),
+.m-bet-live-meta:lang(zh-HK),
+.m-bet-live-meta:lang(zh-TW) .m-font-ko,
+.m-bet-live-meta:lang(zh-HK) .m-font-ko {
+  font-family: 'Noto Sans TC', 'Noto Sans SC', 'Inter', 'Pretendard', sans-serif;
 }
 
 .m-bet-live-meta .m-font-ko {
@@ -88,30 +112,71 @@
 .m-bet-live-meta strong,
 #betLiveRound,
 .m-bet-round-val {
-  font-family: 'Paperlogy', 'Malgun Gothic', sans-serif;
-  font-size: 20px;
+  font-size: 20px; /* keep original round number size */
   font-weight: 700;
-  letter-spacing: 0.02em;
+  letter-spacing: -0.02em;
   color: #ffe08a;
   text-shadow: 0 0 10px rgba(255, 224, 138, 0.35);
+  font-variant-numeric: tabular-nums;
 }
 
+#betLiveRound:lang(ko),
+.m-bet-round-val:lang(ko) {
+  font-family: 'Pretendard', 'Inter', 'Noto Sans SC', 'Noto Sans TC', sans-serif;
+}
+
+#betLiveRound:lang(en),
+.m-bet-round-val:lang(en) {
+  font-family: 'Inter', 'Pretendard', 'Noto Sans SC', 'Noto Sans TC', sans-serif;
+}
+
+#betLiveRound:lang(zh-CN),
+#betLiveRound:lang(zh),
+.m-bet-round-val:lang(zh-CN),
+.m-bet-round-val:lang(zh) {
+  font-family: 'Noto Sans SC', 'Inter', 'Pretendard', 'Noto Sans TC', sans-serif;
+}
+
+#betLiveRound:lang(zh-TW),
+#betLiveRound:lang(zh-HK),
+.m-bet-round-val:lang(zh-TW),
+.m-bet-round-val:lang(zh-HK) {
+  font-family: 'Noto Sans TC', 'Noto Sans SC', 'Inter', 'Pretendard', sans-serif;
+}
+
+/* Digits inherit the language face — drop Chakra Petch here. */
 #betLiveRound .m-font-num,
 .m-bet-round-val .m-font-num {
-  font-family: 'Chakra Petch', 'Segoe UI', sans-serif;
+  font-family: inherit;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.04em;
+  letter-spacing: -0.02em;
 }
 
-.m-bet-prev-title {
-  font-family: 'Paperlogy', 'Malgun Gothic', sans-serif;
+.m-bet-prev-title:lang(ko) {
+  font-family: 'Pretendard', 'Inter', 'Noto Sans SC', 'Noto Sans TC', sans-serif;
 }
 
-.m-bet-prev-title .m-font-num {
-  font-family: 'Chakra Petch', 'Segoe UI', sans-serif;
+.m-bet-prev-title:lang(en) {
+  font-family: 'Inter', 'Pretendard', 'Noto Sans SC', 'Noto Sans TC', sans-serif;
+}
+
+.m-bet-prev-title:lang(zh-CN),
+.m-bet-prev-title:lang(zh) {
+  font-family: 'Noto Sans SC', 'Inter', 'Pretendard', 'Noto Sans TC', sans-serif;
+}
+
+.m-bet-prev-title:lang(zh-TW),
+.m-bet-prev-title:lang(zh-HK) {
+  font-family: 'Noto Sans TC', 'Noto Sans SC', 'Inter', 'Pretendard', sans-serif;
+}
+
+.m-bet-prev-title .m-font-num,
+.m-bet-prev-title .m-font-ko {
+  font-family: inherit;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
 }
 
 .m-bet-live-count {
@@ -147,11 +212,12 @@
 
 .m-bet-prev {
   position: relative;
-  flex: 11 1 0;
+  /* Was flex 11; 1.1× taller share of the head. */
+  flex: 12.1 1 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  padding: 2px 8px;
+  padding: 0 8px 1px;
   overflow: hidden;
   border-radius: 14px;
   background: linear-gradient(180deg, #152238 0%, #0d1524 100%);
@@ -159,18 +225,17 @@
   box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28);
 }
 
-/* Overlay title so balls center on the full prev area (title + chips). */
+/* Title pinned to the top edge; balls sit in the remaining bottom area. */
 .m-bet-prev-title {
-  position: absolute;
-  top: 2px;
-  left: 8px;
-  right: 8px;
+  position: relative;
+  flex: 0 0 auto;
   z-index: 2;
   margin: 0;
-  font-family: 'Paperlogy', 'Malgun Gothic', sans-serif;
-  font-size: 12px;
+  padding: 0;
+  font-size: 16.8px; /* was 12px × 1.4 — round digits + 회차 label */
   font-weight: 700;
   line-height: 1.1;
+  letter-spacing: -0.02em;
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
@@ -188,11 +253,11 @@
   flex: 1 1 auto;
   display: flex;
   flex-wrap: nowrap;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
   gap: 6px;
   min-height: 0;
-  height: 100%;
+  padding: 0;
   overflow: visible;
 }
 
@@ -201,7 +266,7 @@
   --bet-ball-lg: 38px;
   display: flex;
   flex-wrap: nowrap;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
   min-width: 0;
   max-width: 100%;
@@ -1131,6 +1196,33 @@
   gap: 0;
   /* Allow flyer to follow miniview rail (x≈-50, y≈-5 / y>machine) without clipping */
   overflow: visible;
+  border-radius: 16px;
+  /* Black fill so rounded corners never show the default/board image. */
+  background: #000;
+  /* Top/bottom black lip: red frame sits outside the images here. */
+  padding: 5px 0;
+  box-sizing: border-box;
+}
+
+/*
+ * Red frame: top/bottom outside the images; left/right inset.
+ * Bevel only — no outer glow/shadow bloom.
+ */
+.m-lottery-stage::after {
+  content: '';
+  position: absolute;
+  z-index: 30;
+  pointer-events: none;
+  box-sizing: border-box;
+  top: 0;
+  bottom: 0;
+  left: 0px;
+  right: 0px;
+  border: 5px solid #e61414;
+  border-radius: 14px;
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 190, 190, 0.65),
+    inset -1px -1px 0 rgba(90, 0, 0, 0.55);
 }
 
 /* Miniview #lotteryBox: default always fills the box; GIF overlays on top (contain).
@@ -1140,8 +1232,9 @@
   width: 100%;
   aspect-ratio: 395 / 265;
   overflow: hidden;
-  background: #06122a;
+  background: #000;
   line-height: 0;
+  border-radius: 10px 10px 0 0;
 }
 
 .m-lottery-img {
@@ -1174,7 +1267,7 @@
 /* Miniview #ladderReady on 395×265 machine (top:85px, width:330, margin 0 32) */
 .m-lottery-ready {
   position: absolute;
-  top: 32.08%; /* 85/265 */
+  top: 29%; /* 85/265 */
   left: 8.1%; /* 32/395 */
   right: 8.1%;
   z-index: 4;
@@ -1191,8 +1284,27 @@
 .m-lottery-ready-box {
   text-align: center;
   padding: clamp(10px, 5%, 20px);
-  font-size: clamp(10px, 3.04vw, 12px);
+  font-size: clamp(14px, 4.2vw, 18px);
   line-height: 1.45;
+  font-weight: 700;
+}
+
+.m-lottery-ready:lang(ko) .m-lottery-ready-box {
+  font-family: 'Pretendard', 'Inter', 'Noto Sans SC', 'Noto Sans TC', sans-serif;
+}
+
+.m-lottery-ready:lang(en) .m-lottery-ready-box {
+  font-family: 'Inter', 'Pretendard', 'Noto Sans SC', 'Noto Sans TC', sans-serif;
+}
+
+.m-lottery-ready:lang(zh-CN) .m-lottery-ready-box,
+.m-lottery-ready:lang(zh) .m-lottery-ready-box {
+  font-family: 'Noto Sans SC', 'Inter', 'Pretendard', 'Noto Sans TC', sans-serif;
+}
+
+.m-lottery-ready:lang(zh-TW) .m-lottery-ready-box,
+.m-lottery-ready:lang(zh-HK) .m-lottery-ready-box {
+  font-family: 'Noto Sans TC', 'Noto Sans SC', 'Inter', 'Pretendard', sans-serif;
 }
 
 .m-lottery-ready-time {
@@ -1202,6 +1314,7 @@
 
 .m-lottery-ready-time em {
   font-style: normal;
+  font-variant-numeric: tabular-nums;
 }
 
 .m-lottery-ready-result {
@@ -1210,7 +1323,21 @@
 }
 
 .m-lottery-ready-result #mLotteryReadyLastResult {
-  font-size: 1.25em; /* ~15px when base 12px */
+  /* Keep on one line with 「입니다」 — slightly above body, not oversized. */
+  font-size: 0.98em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Brackets track the result size so [결과] 입니다. stays one line. */
+.m-lottery-ready-brkt {
+  font-size: 1em;
+  font-weight: 800;
+}
+
+.m-lottery-ready-brkt--lg {
+  font-size: 1.08em;
+  font-weight: 800;
+  vertical-align: baseline;
 }
 
 .m-lottery-board {
@@ -1218,6 +1345,8 @@
   width: 100%;
   overflow: hidden;
   line-height: 0;
+  background: #000;
+  border-radius: 0 0 10px 10px;
   /* Reference: lottery_bg.jpg / #lotteryResultBox = 392×265 */
   --lot-ball: 45px;
   --lot-ref-w: 392;
@@ -1232,47 +1361,64 @@
   -webkit-user-drag: none;
 }
 
-/* common.css .rightBox .tit — % of 392×265 */
-.m-lottery-tit {
+/* common.css .rightBox .tit — % of 392×265; bar + type scaled 1.2× */
+.m-lottery-tit,
+.m-lottery-tit2 {
   position: absolute;
-  top: 12.45%; /* 33/265 */
   left: 14.03%; /* 55/392 — align with ball row */
   width: 69.39%; /* 272/392 */
   z-index: 2;
   box-sizing: border-box;
   margin: 0;
-  padding: 5px;
+  padding: 4px; /* was 5px × 1.2 */
   background-color: #333;
   border: 1px solid #fff;
   color: #fff;
-  font-size: clamp(10px, 3.06vw, 12px);
+  font-size: clamp(12px, 4.5vw, 20px); /* was clamp(10px, 3.06vw, 12px) × 1.2 */
   font-weight: 700;
   text-align: center;
   line-height: 1.2;
+  letter-spacing: -0.02em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   pointer-events: none;
 }
 
+.m-lottery-tit:lang(ko),
+.m-lottery-tit2:lang(ko) {
+  font-family: 'Pretendard', 'Inter', 'Noto Sans SC', 'Noto Sans TC', sans-serif;
+}
+
+.m-lottery-tit:lang(en),
+.m-lottery-tit2:lang(en) {
+  font-family: 'Inter', 'Pretendard', 'Noto Sans SC', 'Noto Sans TC', sans-serif;
+}
+
+.m-lottery-tit:lang(zh-CN),
+.m-lottery-tit:lang(zh),
+.m-lottery-tit2:lang(zh-CN),
+.m-lottery-tit2:lang(zh) {
+  font-family: 'Noto Sans SC', 'Inter', 'Pretendard', 'Noto Sans TC', sans-serif;
+}
+
+.m-lottery-tit:lang(zh-TW),
+.m-lottery-tit:lang(zh-HK),
+.m-lottery-tit2:lang(zh-TW),
+.m-lottery-tit2:lang(zh-HK) {
+  font-family: 'Noto Sans TC', 'Noto Sans SC', 'Inter', 'Pretendard', sans-serif;
+}
+
+.m-lottery-tit .lastRound {
+  font-variant-numeric: tabular-nums;
+}
+
+.m-lottery-tit {
+  top: 12.45%; /* 33/265 */
+}
+
 .m-lottery-tit2 {
-  position: absolute;
-  top: 54%; /* 143/265 */
-  left: 14.03%;
-  width: 69.39%;
-  z-index: 2;
-  box-sizing: border-box;
-  margin: 0;
-  padding: 5px;
-  background-color: #333;
-  border: 1px solid #fff;
-  color: #fff;
-  font-size: clamp(10px, 3.06vw, 12px);
-  font-weight: 700;
-  text-align: center;
-  line-height: 1.2;
-  white-space: nowrap;
-  pointer-events: none;
+  top: calc(54% - 3px); /* 143/265, nudge up 1px */
 }
 
 /* #lotteryResult / #beforeResult */
@@ -1288,8 +1434,16 @@
   overflow: hidden;
 }
 
-.m-lottery-result { top: 27.55%; /* 73/265 */ }
-.m-lottery-before { top: 69.06%; /* 183/265 */ }
+.m-lottery-result { top: 30%; /* 73/265 */ }
+.m-lottery-before { top: calc(69.06% + 1px); /* 183/265, nudge down 1px */ }
+
+/* While sliding current → before, keep the row above title bars / board chrome */
+.m-lottery-result.is-sliding {
+  z-index: 3;
+  overflow: visible;
+  will-change: transform;
+  pointer-events: none;
+}
 
 .m-lottery-result > span[class^="ball_"],
 .m-lottery-before > span[class^="ball_"] {
