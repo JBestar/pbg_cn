@@ -18,6 +18,8 @@
     panel: null,
     liveTimer: null,
     betsAllSeq: 0,
+    betsAllRows: [],
+    betsAllPick: 0,
     winsSeq: 0,
     inquirySeq: 0,
   };
@@ -991,13 +993,54 @@
     return esc(str.slice(0, sp)) + '<br>' + esc(str.slice(sp + 1));
   }
 
+  function fmtBetClock(s) {
+    var str = String(s || '');
+    var sp = str.indexOf(' ');
+    var clock = sp < 0 ? str : str.slice(sp + 1);
+    return esc(clock || '-');
+  }
+
+  /** Stake that paid: the bet amount on a hit, otherwise 0. */
+  function stakeHitAmt(r) {
+    return parseInt(r && r.state, 10) === 3 ? (Number(r.amount) || 0) : 0;
+  }
+
+  /** Settled result letters for the rooms this bet was on (result = r1+r2+r3+r4). */
+  function resultCharsForMode(mode, result) {
+    var s = String(result || '');
+    var m = parseInt(mode, 10) || 0;
+    if (s.length < 4) return '';
+    if (m === 1 || m === 2) return s.charAt(0);
+    if (m === 3 || m === 4) return s.charAt(1);
+    if (m >= 5 && m <= 8) return s.charAt(0) + s.charAt(1);
+    if (m === 9 || m === 10) return s.charAt(2);
+    if (m === 11 || m === 12) return s.charAt(3);
+    if (m >= 13 && m <= 16) return s.charAt(2) + s.charAt(3);
+    return '';
+  }
+
+  function resultBallHtml(ch) {
+    var c = String(ch || '').toUpperCase();
+    if (c !== 'P' && c !== 'B' && c !== 'T') return '';
+    var kind = c === 'P' ? 'p' : (c === 'B' ? 'b' : 't');
+    return '<span class="m-bets-ball m-bets-ball--' + kind + '">' + c + '</span>';
+  }
+
+  function betsAllResultHtml(r) {
+    var st = parseInt(r && r.state, 10) || 0;
+    var chars = (st === 2 || st === 3) ? resultCharsForMode(r.mode, r.result) : '';
+    if (chars) {
+      var balls = '';
+      for (var i = 0; i < chars.length; i++) balls += resultBallHtml(chars.charAt(i));
+      if (balls) return '<span class="m-bets-balls">' + balls + '</span>';
+    }
+    var meta = betResultMeta(r && r.state);
+    return '<span class="m-bets-badge ' + meta.cls + '">' + esc(I18N().t(meta.key) || '-') + '</span>';
+  }
+
   function roundCellHtml(round) {
-    var txt = I18N().formatRoundWithDay
-      ? I18N().formatRoundWithDay(round, false)
-      : String(round);
-    var p = txt.indexOf('(');
-    if (p <= 0) return esc(txt);
-    return esc(txt.slice(0, p)) + '<br><span class="m-bets-round-day">' + esc(txt.slice(p)) + '</span>';
+    var n = parseInt(round, 10) || 0;
+    return esc(n > 0 ? String(n) : '-');
   }
 
   function renderBetsAllTable(rows) {
@@ -1010,7 +1053,7 @@
       + '<th>' + t('mgmtBetColPick') + '</th>'
       + '<th>' + t('mgmtBetColWinResult') + '</th>'
       + '<th>' + t('mgmtBetColBetAmt') + '</th>'
-      + '<th>' + t('mgmtBetColAfter') + '</th>'
+      + '<th>' + t('mgmtBetColStakeHit') + '</th>'
       + '<th>' + t('mgmtBetColRatio') + '</th>'
       + '<th>' + t('mgmtBetColPoint') + '</th>'
       + '<th>' + t('mgmtBetColHitAmt') + '</th>'
@@ -1023,21 +1066,22 @@
       for (var i = 0; i < rows.length; i++) {
         var r = rows[i] || {};
         var round = parseInt(r.round, 10) || 0;
-        var st = betResultMeta(r.state);
         var winAmt = parseInt(r.state, 10) === 3 ? (Number(r.win_amount) || 0) : 0;
         if (prevRound != null && prevRound !== round) {
           stripeDark = !stripeDark;
         }
+        var betId = parseInt(r.id, 10) || 0;
         var trCls = stripeDark ? 'm-bets-row--dark' : 'm-bets-row--light';
         if (prevRound != null && prevRound !== round) trCls += ' m-bets-sep';
-        html += '<tr class="' + trCls + '">'
+        if (betId && betId === state.betsAllPick) trCls += ' m-bets-row--pick';
+        html += '<tr class="' + trCls + '"' + (betId ? ' data-bet-id="' + betId + '"' : '') + '>'
           + '<td class="m-bets-round">' + roundCellHtml(round) + '</td>'
           + '<td>' + esc(r.uid || state.member.uid || '-') + '</td>'
-          + '<td class="m-bets-time">' + fmtBetTime(r.created_at) + '</td>'
+          + '<td class="m-bets-time">' + fmtBetClock(r.created_at) + '</td>'
           + '<td class="m-bets-pick">' + betsLivePickHtml(r, true) + '</td>'
-          + '<td><span class="m-bets-badge ' + st.cls + '">' + esc(I18N().t(st.key) || '-') + '</span></td>'
+          + '<td>' + betsAllResultHtml(r) + '</td>'
           + '<td class="m-bets-amt">' + esc(fmtMoney(r.amount)) + '</td>'
-          + '<td>' + esc(fmtMoney(r.after_money)) + '</td>'
+          + '<td>' + esc(fmtMoney(stakeHitAmt(r))) + '</td>'
           + '<td>' + esc(fmtRatio(r.ratio)) + '</td>'
           + '<td>' + esc(fmtPoint(r.point)) + '</td>'
           + '<td class="m-bets-win">' + esc(fmtMoney(winAmt)) + '</td>'
@@ -1056,9 +1100,141 @@
     el.textContent = isFinite(n) && v != null && v !== '' ? n.toFixed(5) : '-';
   }
 
+  function findBetsAllRow(id) {
+    var rows = state.betsAllRows || [];
+    for (var i = 0; i < rows.length; i++) {
+      if ((parseInt(rows[i].id, 10) || 0) === id) return rows[i];
+    }
+    return null;
+  }
+
+  function clearBetsAllDetail() {
+    state.betsAllPick = 0;
+    var box = $('betsAllDetail');
+    if (box) {
+      stopBetsAllDetailMarquees(box);
+      box.hidden = true;
+      box.innerHTML = '';
+    }
+    var body = $('betsAllPageBody');
+    if (body) {
+      $all('tr[data-bet-id]', body).forEach(function (tr) {
+        tr.classList.remove('m-bets-row--pick');
+        tr.removeAttribute('aria-selected');
+      });
+    }
+  }
+
+  /** Notice-ticker pace: scroll right→left only when the value overflows its cell. */
+  function startBetsAllDetailMarquees(root) {
+    if (!root) return;
+    $all('.m-bets-detail-mq', root).forEach(function (vp) {
+      var track = vp.querySelector('.m-bets-detail-mq-track');
+      if (!track) return;
+      if (track._run) {
+        try { track._run.cancel(); } catch (e) { /* ignore */ }
+        track._run = null;
+      }
+      track.classList.add('is-fit');
+      track.style.transform = '';
+      requestAnimationFrame(function () {
+        var hostW = vp.clientWidth || 0;
+        var textW = track.scrollWidth || 0;
+        if (!hostW || textW <= hostW + 1) return;
+        track.classList.remove('is-fit');
+        var text = track.textContent || '';
+        var glyph = textW / Math.max(Array.from(text).length, 1);
+        var pxPerMs = glyph / 280;
+        var travel = Math.max(2400, (hostW + textW) / pxPerMs);
+        var pause = 1000;
+        var total = travel + pause;
+        var end = travel / total;
+        track._run = track.animate([
+          { transform: 'translate(' + hostW + 'px, -50%)', offset: 0 },
+          { transform: 'translate(' + (-textW) + 'px, -50%)', offset: end },
+          { transform: 'translate(' + (-textW) + 'px, -50%)', offset: 1 }
+        ], { duration: total, iterations: Infinity, easing: 'linear' });
+      });
+    });
+  }
+
+  function stopBetsAllDetailMarquees(root) {
+    if (!root) return;
+    $all('.m-bets-detail-mq-track', root).forEach(function (track) {
+      if (track._run) {
+        try { track._run.cancel(); } catch (e) { /* ignore */ }
+        track._run = null;
+      }
+    });
+  }
+
+  function renderBetsAllDetail() {
+    var box = $('betsAllDetail');
+    if (!box) return;
+    var row = findBetsAllRow(state.betsAllPick);
+    if (!row) {
+      stopBetsAllDetailMarquees(box);
+      box.hidden = true;
+      box.innerHTML = '';
+      return;
+    }
+    var round = parseInt(row.round, 10) || 0;
+    var roundTxt = I18N().formatRoundWithDay
+      ? I18N().formatRoundWithDay(round, false)
+      : String(round);
+    var winAmt = parseInt(row.state, 10) === 3 ? (Number(row.win_amount) || 0) : 0;
+    function pair(k, vHtml, vCls) {
+      return '<div class="m-bets-detail-k">' + esc(I18N().t(k)) + '</div>'
+        + '<div class="m-bets-detail-v' + (vCls ? ' ' + vCls : '') + '">'
+        + '<div class="m-bets-detail-mq"><div class="m-bets-detail-mq-track">' + vHtml + '</div></div>'
+        + '</div>';
+    }
+    stopBetsAllDetailMarquees(box);
+    box.hidden = false;
+    box.innerHTML = ''
+      + '<h3 class="m-bets-detail-h">'
+      + '<svg class="m-bets-detail-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-3.5-3.5"/><path d="M11 8v6M8 11h6"/></svg>'
+      + '<span>' + esc(I18N().t('mgmtBetsAll')) + '</span>'
+      + '<button type="button" class="m-bets-detail-close" id="betsAllDetailClose" aria-label="Close">'
+      + '<svg viewBox="0 0 20 20" width="12" height="12" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 4.6 15.4 15.4M15.4 4.6 4.6 15.4"/></svg>'
+      + '</button>'
+      + '</h3>'
+      + '<div class="m-bets-detail-grid">'
+      + pair('mgmtBetColRound', esc(roundTxt))
+      + pair('mgmtBetColBetAmt', esc(fmtMoney(row.amount)))
+      + pair('mgmtBetColUser', esc(row.uid || (state.member && state.member.uid) || '-'))
+      + pair('mgmtBetColStakeHit', esc(fmtMoney(stakeHitAmt(row))))
+      + pair('mgmtBetColTime', esc(String(row.created_at || '-')))
+      + pair('mgmtBetColRatio', esc(fmtRatio(row.ratio)))
+      + pair('mgmtBetColPick', betsLivePickHtml(row, true), 'm-bets-detail-v--pick')
+      + pair('mgmtBetColPoint', esc(fmtPoint(row.point)))
+      + pair('mgmtBetColWinResult', betsAllResultHtml(row))
+      + pair('mgmtBetColHitAmt', esc(fmtMoney(winAmt)), 'm-bets-detail-v--hit')
+      + '</div>';
+    startBetsAllDetailMarquees(box);
+  }
+
+  function selectBetsAllRow(id) {
+    id = parseInt(id, 10) || 0;
+    if (!id || !findBetsAllRow(id)) return;
+    state.betsAllPick = id;
+    var body = $('betsAllPageBody');
+    if (body) {
+      $all('tr[data-bet-id]', body).forEach(function (tr) {
+        var on = (parseInt(tr.getAttribute('data-bet-id'), 10) || 0) === id;
+        tr.classList.toggle('m-bets-row--pick', on);
+        if (on) tr.setAttribute('aria-selected', 'true');
+        else tr.removeAttribute('aria-selected');
+      });
+    }
+    renderBetsAllDetail();
+  }
+
   function loadBetsAll() {
     var body = $('betsAllPageBody');
     if (!body) return;
+    clearBetsAllDetail();
+    state.betsAllRows = [];
     body.innerHTML = '<p class="m-mgmt-loading">' + esc(I18N().t('mgmtLoading')) + '</p>';
     if (typeof hooks.api !== 'function') {
       body.innerHTML = renderBetsAllTable([]);
@@ -1084,7 +1260,8 @@
         return;
       }
       if (json.meta && json.meta.rolling != null) setBetsAllRolling(json.meta.rolling);
-      body.innerHTML = renderBetsAllTable(Array.isArray(json.data) ? json.data : []);
+      state.betsAllRows = Array.isArray(json.data) ? json.data : [];
+      body.innerHTML = renderBetsAllTable(state.betsAllRows);
     }, function () {
       if (state.panel !== 'betsAll' || state.betsAllSeq !== seq) return;
       body.innerHTML = '<p class="m-mgmt-empty">' + esc(I18N().t('mgmtLoadFail')) + '</p>';
@@ -1098,6 +1275,13 @@
     return d.getFullYear() + '-' + (mm < 10 ? '0' : '') + mm + '-' + (dd < 10 ? '0' : '') + dd;
   }
 
+  function syncBetsAllDateTxt() {
+    var dateEl = $('betsAllDate');
+    var txt = $('betsAllDateTxt');
+    if (!txt) return;
+    txt.textContent = dateEl && dateEl.value ? dateEl.value : '';
+  }
+
   function openBetsAll(resetFilter) {
     if (resetFilter) {
       var roundEl = $('betsAllRound');
@@ -1105,6 +1289,7 @@
       if (roundEl) roundEl.value = '';
       if (dateEl) dateEl.value = todayYmd();
     }
+    syncBetsAllDateTxt();
     var mgmtPanel = $('mgmtPanel');
     if (mgmtPanel) mgmtPanel.hidden = true;
     showGrid(true);
@@ -1462,6 +1647,24 @@
       betsAllFilter.addEventListener('submit', function (e) {
         e.preventDefault();
         if (state.panel === 'betsAll') loadBetsAll();
+      });
+    }
+    var betsAllDate = $('betsAllDate');
+    if (betsAllDate) {
+      betsAllDate.addEventListener('input', syncBetsAllDateTxt);
+      betsAllDate.addEventListener('change', syncBetsAllDateTxt);
+    }
+    var betsAllRoot = $('pageBetsAll');
+    if (betsAllRoot) {
+      betsAllRoot.addEventListener('click', function (ev) {
+        var closeBtn = ev.target && ev.target.closest ? ev.target.closest('.m-bets-detail-close') : null;
+        if (closeBtn && betsAllRoot.contains(closeBtn)) {
+          clearBetsAllDetail();
+          return;
+        }
+        var tr = ev.target && ev.target.closest ? ev.target.closest('tr[data-bet-id]') : null;
+        if (!tr || !betsAllRoot.contains(tr)) return;
+        selectBetsAllRow(tr.getAttribute('data-bet-id'));
       });
     }
     var winsBack = $('winsPageBack');

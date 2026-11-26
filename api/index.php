@@ -355,6 +355,7 @@ function format_bet_row($r)
         'ratio' => (float)$r['ratio'],
         'state' => $st,
         'state_label' => isset($stateMap[$st]) ? $stateMap[$st] : '',
+        'result' => isset($r['result']) ? (string)$r['result'] : '',
         'created_at' => $r['created_at'],
         'settled_at' => $r['settled_at'],
     ];

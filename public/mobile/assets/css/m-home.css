@@ -570,7 +570,7 @@ html[lang="en"] .m-pattern-side .pattern-title-text {
   border: 0;
   border-radius: 12px;
   background: transparent;
-  color: rgba(180, 190, 210, 0.55);
+  color: #fff;
   font-family: inherit;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;

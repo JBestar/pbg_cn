@@ -173,10 +173,12 @@
     }
     var appMain = $('appMain');
     if (appMain) {
-      var detailBg = name === 'mgmt' || name === 'charge' || name === 'exchange'
-        || name === 'point' || name === 'betsLive' || name === 'betsAll' || name === 'wins'
-        || name === 'inquiry' || name === 'notice';
+      var betsLight = name === 'betsAll';
+      var detailBg = !betsLight && (name === 'mgmt' || name === 'charge' || name === 'exchange'
+        || name === 'point' || name === 'betsLive' || name === 'wins'
+        || name === 'inquiry' || name === 'notice');
       appMain.classList.toggle('m-app-main--detail', detailBg);
+      appMain.classList.toggle('m-app-main--bets-light', betsLight);
     }
   }
 

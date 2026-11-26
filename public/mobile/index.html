@@ -10,11 +10,11 @@
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@500;700;800&family=Noto+Sans+SC:wght@500;700;800&family=Noto+Sans+TC:wght@500;700;800&display=swap" />
   <link rel="stylesheet" href="assets/css/mobile.css?v=3" />
-  <link rel="stylesheet" href="assets/css/m-home.css?v=17" />
+  <link rel="stylesheet" href="assets/css/m-home.css?v=18" />
   <link rel="stylesheet" href="assets/css/m-bet.css?v=68" />
-  <link rel="stylesheet" href="assets/css/m-mgmt.css?v=42" />
+  <link rel="stylesheet" href="assets/css/m-mgmt.css?v=59" />
 </head>
 <body>
   <div class="m-screen" id="loginShell">
@@ -512,31 +512,49 @@
       <section class="m-page" id="pageBetsAll" hidden>
         <div class="m-charge-page m-bets-page">
           <header class="m-charge-page-h">
-            <button type="button" class="m-charge-page-back" id="betsAllPageBack" aria-label="Back">←</button>
+            <button type="button" class="m-charge-page-back" id="betsAllPageBack" aria-label="Back">
+              <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="#1200ff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 10H4.8"/><path d="M9.4 5.2 4.8 10l4.6 4.8"/></svg>
+            </button>
             <h2 class="m-charge-page-title" data-i18n="mgmtBetsAllTitle">베팅내역</h2>
-            <button type="button" class="m-charge-page-close" id="betsAllPageClose" aria-label="Close">×</button>
+            <button type="button" class="m-charge-page-close" id="betsAllPageClose" aria-label="Close">
+              <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="#1200ff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 4.6 15.4 15.4M15.4 4.6 4.6 15.4"/></svg>
+            </button>
           </header>
           <div class="m-charge-page-b">
             <div class="m-bets-roll">
-              <span class="m-bets-roll-k" data-i18n="mgmtBetsRolling">롤링</span>
+              <svg class="m-bets-roll-ico" viewBox="0 0 24 24" aria-hidden="true">
+                <ellipse cx="12" cy="18.2" rx="8.2" ry="3.1" fill="#B8780A"/>
+                <ellipse cx="12" cy="16.8" rx="8.2" ry="3.1" fill="#F0B429"/>
+                <ellipse cx="12" cy="13.6" rx="8.2" ry="3.1" fill="#C9890A"/>
+                <ellipse cx="12" cy="12.2" rx="8.2" ry="3.1" fill="#FFD24A"/>
+                <ellipse cx="12" cy="9" rx="8.2" ry="3.1" fill="#D49A12"/>
+                <ellipse cx="12" cy="7.6" rx="8.2" ry="3.1" fill="#FFE566"/>
+                <ellipse cx="9.2" cy="6.7" rx="2.4" ry="1.1" fill="rgba(255,255,255,0.5)"/>
+              </svg>
+              <span class="m-bets-roll-k" data-i18n="mgmtBetsRolling">환율</span>
               <span class="m-bets-roll-v" id="betsAllRolling">-</span>
             </div>
-            <form class="m-bets-filter" id="betsAllFilter" autocomplete="off">
-              <label class="m-bets-filter-f">
-                <span class="m-bets-filter-k" data-i18n="mgmtBetColRound">회차</span>
-                <input type="number" inputmode="numeric" min="0" class="m-bets-filter-in" id="betsAllRound" />
+            <form class="m-bets-filter m-bets-capsules" id="betsAllFilter" autocomplete="off">
+              <label class="m-bets-capsule m-bets-capsule--round">
+                <span class="m-bets-capsule-k" data-i18n="mgmtBetColRound">회차</span>
+                <input type="number" inputmode="numeric" min="0" class="m-bets-capsule-in" id="betsAllRound" />
               </label>
-              <label class="m-bets-filter-f">
-                <span class="m-bets-filter-k" data-i18n="mgmtBetsDate">베팅일자</span>
-                <input type="date" class="m-bets-filter-in" id="betsAllDate" />
+              <label class="m-bets-capsule m-bets-capsule--date">
+                <span class="m-bets-capsule-k" data-i18n="mgmtBetsDate">베팅일자</span>
+                <span class="m-bets-capsule-date">
+                  <input type="date" class="m-bets-capsule-in" id="betsAllDate" />
+                  <span class="m-bets-capsule-date-txt" id="betsAllDateTxt" aria-hidden="true"></span>
+                  <span class="m-bets-capsule-caret" aria-hidden="true"></span>
+                </span>
               </label>
-              <button type="submit" class="m-bets-filter-btn" id="betsAllSearch" aria-label="Search">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>
+              <button type="submit" class="m-bets-capsule-search" id="betsAllSearch" data-i18n-aria="mgmtSearch" aria-label="검색">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.6" cy="10.6" r="6"/><path d="M15.2 15.2 20 20"/></svg>
               </button>
             </form>
             <div id="betsAllPageBody">
               <p class="m-mgmt-loading" data-i18n="mgmtLoading">불러오는 중…</p>
             </div>
+            <div class="m-bets-detail" id="betsAllDetail" hidden></div>
           </div>
         </div>
       </section>
@@ -692,13 +710,13 @@
 
   <div class="m-toast" id="mToast" hidden role="status" aria-live="polite"></div>
 
-  <script src="assets/js/m-i18n.js?v=24"></script>
+  <script src="assets/js/m-i18n.js?v=26"></script>
   <script src="assets/js/m-draws.js?v=3"></script>
   <script src="assets/js/m-nav.js?v=3"></script>
   <script src="assets/js/m-lottery-anim.js?v=11"></script>
   <script src="assets/js/m-bet.js?v=46"></script>
   <script src="assets/js/m-hist.js?v=5"></script>
-  <script src="assets/js/m-mgmt.js?v=24"></script>
-  <script src="assets/js/m-app.js?v=35"></script>
+  <script src="assets/js/m-mgmt.js?v=31"></script>
+  <script src="assets/js/m-app.js?v=36"></script>
 </body>
 </html>
