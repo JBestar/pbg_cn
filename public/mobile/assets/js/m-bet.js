@@ -50,6 +50,7 @@
 
   var hooks = {
     placeBet: null,
+    cancelBets: null,
     toast: null,
     onBalance: null,
     onDraw: null,
@@ -71,7 +72,15 @@
     if (v == null || v === '') return '—';
     var n = Number(v);
     if (!isFinite(n)) return '—';
-    return (Math.round(n * 100) / 100).toString();
+    return (Math.round(n * 10) / 10).toFixed(1);
+  }
+
+  function escHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
   }
 
   function markPair(a, b) {
@@ -134,7 +143,23 @@
       var active = state.mode === mode;
       btn.classList.toggle('is-active', active);
       var amt = btn.querySelector('[data-role="amt"]');
-      if (amt) amt.textContent = active && state.amount > 0 ? fmtMoney(state.amount) : '';
+      if (amt) {
+        if (active && state.amount > 0) {
+          amt.textContent = fmtMoney(state.amount);
+          var oddsEl = btn.querySelector('[data-role="odds"]');
+          /* Keep amount locked to the same computed odds font size */
+          if (oddsEl) {
+            var oddsFs = oddsEl.style.fontSize
+              || window.getComputedStyle(oddsEl).fontSize;
+            if (oddsFs) amt.style.fontSize = oddsFs;
+          }
+          amt.style.color = '#111';
+        } else {
+          amt.textContent = '';
+          amt.style.fontSize = '';
+          amt.style.color = '';
+        }
+      }
     });
     var label = $('betDraftLabel');
     if (label) {
@@ -143,6 +168,8 @@
     }
     var place = $('betPlaceBtn');
     if (place) place.disabled = state.busy || !state.canBet;
+    var cancel = $('betCancelBtn');
+    if (cancel) cancel.disabled = state.busy || !state.canBet;
     scheduleFit();
   }
 
@@ -166,20 +193,27 @@
   function renderLive() {
     var roundEl = $('betLiveRound');
     var countEl = $('betLiveCount');
+    var countWrap = $('betLiveCountWrap');
     if (roundEl) {
-      roundEl.textContent = state.round
-        ? I18N().formatRoundWithDay(state.round, false)
-        : '-';
+      if (!state.round) {
+        roundEl.textContent = '-';
+      } else if (typeof I18N().formatRoundWithDayHtml === 'function') {
+        roundEl.innerHTML = I18N().formatRoundWithDayHtml(state.round, false);
+      } else {
+        roundEl.textContent = I18N().formatRoundWithDay(state.round, false);
+      }
     }
     if (!countEl) return;
     if (!state.canBet) {
       countEl.textContent = I18N().t('betClosed');
-      countEl.classList.add('is-closed');
+      if (countWrap) countWrap.classList.add('is-closed');
+      else countEl.classList.add('is-closed');
       renderVeil();
       scheduleFit();
       return;
     }
-    countEl.classList.remove('is-closed');
+    if (countWrap) countWrap.classList.remove('is-closed');
+    else countEl.classList.remove('is-closed');
     var sec = Math.max(0, state.remain | 0);
     var m = Math.floor(sec / 60);
     var s = sec % 60;
@@ -218,26 +252,47 @@
     return '<span class="' + cls + '">' + txt + '</span>';
   }
 
-  function roomChipHtml(roomN, isP) {
-    var room = I18N().t('room' + roomN + 'Title') || ('#' + roomN);
-    return '<span class="m-bet-chip ' + (isP ? 'is-p' : 'is-b') + '">'
-      + room + ' ' + markSpan(isP)
-      + '</span>';
+  /* Same palette as powerball mini view (n % 4 cycle). */
+  function miniBallColor(n) {
+    n = parseInt(n, 10);
+    if (!isFinite(n) || n < 0) return 'blue';
+    switch (n) {
+      case 1: case 5: case 9: case 13: case 17: case 21: case 25:
+        return 'red';
+      case 2: case 6: case 10: case 14: case 18: case 22: case 26:
+        return 'yellow';
+      case 3: case 7: case 11: case 15: case 19: case 23: case 27:
+        return 'green';
+      default:
+        return 'blue';
+    }
   }
 
-  /* Chinese results: 单/双/小/大 only. Lane color tells powerball from normal ball. */
-  function zhResultChip(lane, kind, isP) {
-    var txt;
-    if (kind === 'oe') txt = isP ? I18N().t('betOdd') : I18N().t('betEven');
-    else txt = isP ? I18N().t('betUnder') : I18N().t('betOver');
-    return '<span class="m-bet-chip is-lane-' + lane + '">' + txt + '</span>';
+  function pad2(n) {
+    n = parseInt(n, 10);
+    if (!isFinite(n) || n < 0) return '00';
+    return (n < 10 ? '0' : '') + n;
   }
 
-  function pbChipHtml(pb) {
-    var n = parseInt(pb, 10);
-    if (!isFinite(n) || n < 0) return '';
-    return '<span class="m-bet-chip m-bet-chip-pb">'
-      + '<span class="m-bet-pb-num">' + n + '</span>'
+  /* kind: 'sum' | 'nb' | 'pb' — sum/pb large; nb uses mini-view color + 01 format; pb no leading zero */
+  function ballHtml(n, kind) {
+    var num = parseInt(n, 10);
+    if (!isFinite(num) || num < 0) return '';
+    var label;
+    var cls;
+    if (kind === 'sum') {
+      label = String(num);
+      cls = 'm-bet-ball is-sum';
+    } else if (kind === 'pb') {
+      label = String(num);
+      cls = 'm-bet-ball is-pb';
+    } else {
+      label = pad2(num);
+      cls = 'm-bet-ball is-nb ball_' + miniBallColor(num);
+    }
+    return '<span class="' + cls + '" aria-label="' + kind + ' ' + label + '">'
+      + '<span class="m-bet-ball-face" aria-hidden="true"></span>'
+      + '<span class="m-bet-ball-n">' + escHtml(label) + '</span>'
       + '</span>';
   }
 
@@ -251,27 +306,39 @@
       chips.innerHTML = '<span class="m-bet-chip-empty">' + I18N().t('betNoResult') + '</span>';
       return;
     }
-    title.textContent = I18N().formatRoundWithDay(d.round, true);
-    var sk = String(d.pick_sprite_key || 'oouus');
-    if (!/^[oeumsb]{5}$/.test(sk)) sk = 'oouus';
-    /* pick_sprite_key: [pb_oe][sum_oe][pb_uo][sum_uo][size]
-       room1=pb_oe, room2=pb_uo, room3=sum_oe, room4=sum_uo
-       oe: o=P e=B | uo: u=P o=B */
-    var room1P = sk.charAt(0) === 'o';
-    var room3P = sk.charAt(1) === 'o';
-    var room2P = sk.charAt(2) === 'u';
-    var room4P = sk.charAt(3) === 'u';
-    var zh = I18N().getLang() === 'zh';
-    chips.innerHTML = ''
-      + (zh ? zhResultChip('pb', 'oe', room1P) : roomChipHtml(1, room1P))
-      + (zh ? zhResultChip('pb', 'uo', room2P) : roomChipHtml(2, room2P))
-      + (zh ? zhResultChip('nb', 'oe', room3P) : roomChipHtml(3, room3P))
-      + (zh ? zhResultChip('nb', 'uo', room4P) : roomChipHtml(4, room4P))
-      + pbChipHtml(d.powerball);
+    if (typeof I18N().formatRoundWithDayHtml === 'function') {
+      title.innerHTML = I18N().formatRoundWithDayHtml(d.round, true);
+    } else {
+      title.textContent = I18N().formatRoundWithDay(d.round, true);
+    }
+    var balls = Array.isArray(d.balls) ? d.balls : [];
+    var sum = d.ball_sum != null ? parseInt(d.ball_sum, 10) : NaN;
+    if (!isFinite(sum)) {
+      sum = 0;
+      for (var i = 0; i < balls.length && i < 5; i++) sum += parseInt(balls[i], 10) || 0;
+    }
+    var html = '<div class="m-bet-result"><div class="m-bet-balls">';
+    html += ballHtml(sum, 'sum');
+    for (var j = 0; j < 5; j++) {
+      html += ballHtml(balls[j], 'nb');
+    }
+    html += ballHtml(d.powerball, 'pb');
+    html += '</div></div>';
+    chips.innerHTML = html;
+  }
+
+  function plusSpan() {
+    return '<span class="m-bet-mark-plus">+</span>';
   }
 
   function comboMarkHtml(leftP, rightP) {
-    return markSpan(leftP) + '+' + markSpan(rightP);
+    return markSpan(leftP) + plusSpan() + markSpan(rightP);
+  }
+
+  /* Color odd/under as P-blue, even/over as B-red inside combo labels */
+  function sideSpan(isP, text) {
+    var cls = isP ? 'm-bet-mark-p' : 'm-bet-mark-b';
+    return '<span class="' + cls + '">' + escHtml(text) + '</span>';
   }
 
   function refreshMarks() {
@@ -279,16 +346,17 @@
       var kind = btn.getAttribute('data-kind');
       var mark = btn.querySelector('[data-role="mark"]');
       if (!mark) return;
-      if (kind === 'odd') mark.textContent = I18N().t('betOdd');
-      else if (kind === 'even') mark.textContent = I18N().t('betEven');
-      else if (kind === 'under') mark.textContent = I18N().t('betUnder');
-      else if (kind === 'over') mark.textContent = I18N().t('betOver');
-      else if (kind === 'ou') mark.textContent = I18N().t('betOdd') + '+' + I18N().t('betUnder');
-      else if (kind === 'eu') mark.textContent = I18N().t('betEven') + '+' + I18N().t('betUnder');
-      else if (kind === 'ob') mark.textContent = I18N().t('betOdd') + '+' + I18N().t('betOver');
-      else if (kind === 'eb') mark.textContent = I18N().t('betEven') + '+' + I18N().t('betOver');
-      else if (kind === 'p') mark.textContent = I18N().t('markP');
-      else if (kind === 'b') mark.textContent = I18N().t('markB');
+      var t = function (k) { return I18N().t(k); };
+      if (kind === 'odd') mark.textContent = t('betOdd');
+      else if (kind === 'even') mark.textContent = t('betEven');
+      else if (kind === 'under') mark.textContent = t('betUnder');
+      else if (kind === 'over') mark.textContent = t('betOver');
+      else if (kind === 'ou') mark.innerHTML = sideSpan(true, t('betOdd')) + plusSpan() + sideSpan(true, t('betUnder'));
+      else if (kind === 'eu') mark.innerHTML = sideSpan(false, t('betEven')) + plusSpan() + sideSpan(true, t('betUnder'));
+      else if (kind === 'ob') mark.innerHTML = sideSpan(true, t('betOdd')) + plusSpan() + sideSpan(false, t('betOver'));
+      else if (kind === 'eb') mark.innerHTML = sideSpan(false, t('betEven')) + plusSpan() + sideSpan(false, t('betOver'));
+      else if (kind === 'p') mark.textContent = t('markP');
+      else if (kind === 'b') mark.textContent = t('markB');
       else if (kind === 'pp') mark.innerHTML = comboMarkHtml(true, true);
       else if (kind === 'pb') mark.innerHTML = comboMarkHtml(true, false);
       else if (kind === 'bp') mark.innerHTML = comboMarkHtml(false, true);
@@ -396,6 +464,53 @@
     });
   }
 
+  /* Cancel all waiting (undrawn) bets via API — only while can_bet. */
+  function cancelWaitingBets() {
+    if (state.busy) return;
+    if (!state.canBet) {
+      toast(I18N().msg('CLOSED'));
+      return;
+    }
+    if (typeof hooks.cancelBets !== 'function') return;
+
+    state.busy = true;
+    renderSelection();
+    Promise.resolve(hooks.cancelBets()).then(function (r) {
+      state.busy = false;
+      if (!r || !r.ok) {
+        renderSelection();
+        var code = (r && r.code) || '';
+        toast((r && r.message)
+          || (code && I18N().msg(code))
+          || I18N().t('histCancelFail'));
+        return;
+      }
+      if (r.balance != null || r.point != null) {
+        state.member.balance = r.balance != null ? r.balance : state.member.balance;
+        state.member.point = r.point != null ? r.point : state.member.point;
+        renderWallet();
+        if (typeof hooks.onBalance === 'function') {
+          hooks.onBalance({ balance: state.member.balance, point: state.member.point });
+        }
+      }
+      if (r.roundTotal != null) {
+        state.roundTotal = Number(r.roundTotal) || 0;
+        state.totalHoldUntil = 0;
+        renderTotal();
+      } else if (r.refunded != null) {
+        state.roundTotal = Math.max(0, (Number(state.roundTotal) || 0) - (Number(r.refunded) || 0));
+        state.totalHoldUntil = 0;
+        renderTotal();
+      }
+      resetDraft(true);
+      toast(I18N().t('histCancelOk') || I18N().msg('cancelOk'));
+    }, function () {
+      state.busy = false;
+      renderSelection();
+      toast(I18N().t('histCancelFail'));
+    });
+  }
+
   function sync(payload) {
     payload = payload || {};
     if (payload.round != null) {
@@ -455,6 +570,8 @@
 
     var placeBtn = $('betPlaceBtn');
     if (placeBtn) placeBtn.addEventListener('click', placeBet);
+    var cancelBtn = $('betCancelBtn');
+    if (cancelBtn) cancelBtn.addEventListener('click', cancelWaitingBets);
 
     applyI18nStatic();
     fitAmountFont();
@@ -476,62 +593,73 @@
   }
 
   function fitOptionFont() {
-    var buttons = document.querySelectorAll('#pageBet .m-bet-board .m-bet-opt');
-    if (!buttons.length) return;
-    var h = Infinity;
-    var w = Infinity;
-    var i;
-    for (i = 0; i < buttons.length; i++) {
-      if (buttons[i].clientHeight > 0 && buttons[i].clientHeight < h) h = buttons[i].clientHeight;
-      if (buttons[i].clientWidth > 0 && buttons[i].clientWidth < w) w = buttons[i].clientWidth;
-    }
-    if (!(h < Infinity) || !(w > 8)) return;
-    var sample = buttons[0];
-    var cs = window.getComputedStyle(sample);
-    var innerH = h - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
-    var innerW = w - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0) - 2;
-    if (innerH < 18 || innerW < 8) return;
-    var avail = innerH;
-    var markH = Math.floor(avail * 0.46);
-    var oddsH = Math.floor(avail * 0.27);
-    var amtH = Math.max(8, avail - markH - oddsH);
+    var laneBtns = document.querySelectorAll('#pageBet .m-bet-block.is-pb .m-bet-opt, #pageBet .m-bet-block.is-nb .m-bet-opt');
+    var numBtns = document.querySelectorAll('#pageBet .m-bet-grid-nums .m-bet-opt');
     var probe = document.createElement('span');
     probe.style.position = 'absolute';
     probe.style.left = '-9999px';
     probe.style.whiteSpace = 'nowrap';
     probe.style.lineHeight = '1';
-    probe.style.fontFamily = cs.fontFamily;
-    probe.style.fontWeight = '900';
     document.body.appendChild(probe);
-    var widestOdds = '—';
-    var oddsNodes = document.querySelectorAll('#pageBet .m-bet-board [data-role="odds"]');
-    for (i = 0; i < oddsNodes.length; i++) {
-      var t = (oddsNodes[i].textContent || '').trim();
-      if (t && t.length > widestOdds.length) widestOdds = t;
-    }
-    var widestMark = '홀';
-    var markNodes = document.querySelectorAll('#pageBet .m-bet-board [data-role="mark"]');
-    probe.style.fontSize = '16px';
-    var widestPx = 0;
-    for (i = 0; i < markNodes.length; i++) {
-      var mt = (markNodes[i].textContent || '').trim() || '0';
-      probe.textContent = mt;
-      if (probe.offsetWidth > widestPx) {
-        widestPx = probe.offsetWidth;
-        widestMark = mt;
+
+    function applyGroup(buttons, markRatio, oddsRatio) {
+      if (!buttons.length) return;
+      var h = Infinity;
+      var w = Infinity;
+      var i;
+      for (i = 0; i < buttons.length; i++) {
+        if (buttons[i].clientHeight > 0 && buttons[i].clientHeight < h) h = buttons[i].clientHeight;
+        if (buttons[i].clientWidth > 0 && buttons[i].clientWidth < w) w = buttons[i].clientWidth;
+      }
+      if (!(h < Infinity) || !(w > 8)) return;
+      var cs = window.getComputedStyle(buttons[0]);
+      probe.style.fontFamily = cs.fontFamily;
+      var innerW = w - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0) - 2;
+      if (innerW < 8) return;
+      var markH = Math.max(8, Math.floor(h * markRatio));
+      var oddsH = Math.max(8, Math.floor(h * oddsRatio));
+      var widestOdds = '9.0';
+      var widestMark = '홀';
+      var widestPx = 0;
+      probe.style.fontSize = '16px';
+      probe.style.fontWeight = '900';
+      for (i = 0; i < buttons.length; i++) {
+        var markEl = buttons[i].querySelector('[data-role="mark"]');
+        var oddsEl = buttons[i].querySelector('[data-role="odds"]');
+        if (markEl) {
+          var mt = (markEl.textContent || '').trim() || '0';
+          probe.textContent = mt;
+          if (probe.offsetWidth > widestPx) {
+            widestPx = probe.offsetWidth;
+            widestMark = mt;
+          }
+        }
+        if (oddsEl) {
+          var ot = (oddsEl.textContent || '').trim();
+          if (ot && ot.length > widestOdds.length) widestOdds = ot;
+        }
+      }
+      var markSize = fitTextSize(probe, widestMark, markH, innerW, markH);
+      probe.style.fontWeight = '700';
+      probe.style.fontFamily = "'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+      var oddsSize = fitTextSize(probe, widestOdds, oddsH, innerW, oddsH);
+      probe.style.fontFamily = cs.fontFamily;
+      for (i = 0; i < buttons.length; i++) {
+        var m = buttons[i].querySelector('[data-role="mark"]');
+        var o = buttons[i].querySelector('[data-role="odds"]');
+        var a = buttons[i].querySelector('[data-role="amt"]');
+        if (m) m.style.fontSize = markSize + 'px';
+        /* (금액) uses the same px as odds */
+        if (o) o.style.fontSize = oddsSize + 'px';
+        if (a) a.style.fontSize = oddsSize + 'px';
       }
     }
-    var markSize = fitTextSize(probe, widestMark, markH, innerW, markH);
-    probe.style.fontWeight = '700';
-    var oddsSize = fitTextSize(probe, widestOdds, oddsH, innerW, oddsH);
-    probe.style.fontWeight = '800';
-    var amtSize = fitTextSize(probe, '1,000u', amtH, innerW, amtH);
+
+    /* PB/NB: mark 64%, odds 30% of button height */
+    applyGroup(laneBtns, 0.58, 0.32);
+    /* number grid: mark 60%, odds 34% of button height */
+    applyGroup(numBtns, 0.58, 0.32);
     document.body.removeChild(probe);
-    var marks = document.querySelectorAll('#pageBet .m-bet-board [data-role="mark"]');
-    var amts = document.querySelectorAll('#pageBet .m-bet-board [data-role="amt"]');
-    for (i = 0; i < marks.length; i++) marks[i].style.fontSize = markSize + 'px';
-    for (i = 0; i < oddsNodes.length; i++) oddsNodes[i].style.fontSize = oddsSize + 'px';
-    for (i = 0; i < amts.length; i++) amts[i].style.fontSize = amtSize + 'px';
   }
 
   var fitQueued = false;
@@ -559,18 +687,25 @@
 
   function fitChromeFont() {
     var live = document.querySelector('#pageBet .m-bet-live');
-    var count = $('betLiveCount');
+    var countWrap = $('betLiveCountWrap') || $('betLiveCount');
     var meta = live ? live.querySelector('.m-bet-live-meta') : null;
-    if (live && count && live.clientHeight > 12) {
+    if (live && countWrap && live.clientHeight > 12) {
       var lcs = window.getComputedStyle(live);
       var liveH = live.clientHeight - (parseFloat(lcs.paddingTop) || 0) - (parseFloat(lcs.paddingBottom) || 0);
       var countSize = Math.max(8, Math.floor(liveH * 0.78));
       var countRoom = Math.max(24, live.clientWidth * 0.42);
-      countSize = shrinkFont(count, countSize, countRoom);
+      countSize = shrinkFont(countWrap, countSize, countRoom);
+      var roundEl = $('betLiveRound');
+      if (roundEl) {
+        var roundRoom = Math.max(24, live.clientWidth - countWrap.offsetWidth - 48);
+        shrinkFont(roundEl, countSize, roundRoom);
+      }
       if (meta) {
-        var metaSize = Math.max(8, Math.floor(countSize * 0.62));
-        var metaRoom = Math.max(24, live.clientWidth - count.offsetWidth - 16);
-        shrinkFont(meta, metaSize, metaRoom);
+        var label = meta.querySelector('[data-i18n="betLiveRound"]') || meta.firstElementChild;
+        if (label && label !== roundEl) {
+          var labelSize = Math.max(8, Math.floor(countSize * 0.55));
+          shrinkFont(label, labelSize, Math.max(24, live.clientWidth * 0.28));
+        }
       }
     }
 
@@ -580,53 +715,66 @@
     if (prev && title && chips && prev.clientHeight > 16) {
       var titleSize = Math.max(8, Math.floor(prev.clientHeight * 0.22));
       shrinkFont(title, titleSize, title.clientWidth);
-      if (chips.clientHeight > 8) {
-        var chipNodes = chips.querySelectorAll('.m-bet-chip, .m-bet-chip-empty');
-        var chipSize = Math.max(8, chips.clientHeight);
-        var n;
+      var result = chips.querySelector('.m-bet-result');
+      if (result && prev.clientHeight > 8) {
+        var prevH = prev.clientHeight;
+        var hostW = chips.clientWidth;
+        /* sum/pb = 80% of .m-bet-prev height, normal = 60%; bottoms aligned via CSS */
+        var baseLg = Math.max(18, Math.floor(prevH * 0.8));
+        var baseSm = Math.max(14, Math.floor(prevH * 0.6));
+        var scale = 1;
         var guard = 0;
-        var chipFit = false;
-        while (chipSize > 7 && guard < 48) {
-          for (n = 0; n < chipNodes.length; n++) chipNodes[n].style.fontSize = chipSize + 'px';
-          var tall = false;
-          for (n = 0; n < chipNodes.length; n++) {
-            if (chipNodes[n].offsetHeight + 3 > chips.clientHeight) tall = true;
-          }
-          if (!tall && chips.scrollWidth <= chips.clientWidth + 1) {
-            chipFit = true;
-            break;
-          }
-          chipSize -= 1;
+        while (scale > 0.45 && guard < 40) {
+          var lg = Math.max(16, Math.floor(baseLg * scale));
+          var sm = Math.max(12, Math.floor(baseSm * scale));
+          result.style.setProperty('--bet-ball', sm + 'px');
+          result.style.setProperty('--bet-ball-lg', lg + 'px');
+          if (result.scrollWidth <= hostW + 1) break;
+          scale -= 0.05;
           guard += 1;
         }
-        if (!chipFit) {
-          for (n = 0; n < chipNodes.length; n++) chipNodes[n].style.fontSize = chipSize + 'px';
+      } else {
+        var empty = chips.querySelector('.m-bet-chip-empty');
+        if (empty) {
+          shrinkFont(empty, Math.max(10, Math.floor(chips.clientHeight * 0.55)), chips.clientWidth);
         }
       }
     }
 
-    var total = document.querySelector('#pageBet .m-bet-total');
-    if (total && total.clientWidth > 8 && total.clientHeight > 8) {
-      var maxW = total.clientWidth * 0.9;
-      var maxH = total.clientHeight * 0.9;
-      var totalSize = Math.max(8, Math.floor(maxH));
-      var totalGuard = 0;
-      var totalKids = total.children;
-      while (totalSize > 6 && totalGuard < 80) {
-        total.style.fontSize = totalSize + 'px';
-        var textW = 0;
-        var textH = 0;
-        var ti;
-        for (ti = 0; ti < totalKids.length; ti++) {
-          textW += totalKids[ti].scrollWidth;
-          if (totalKids[ti].offsetHeight > textH) textH = totalKids[ti].offsetHeight;
-        }
-        if (totalKids.length > 1) textW += (totalSize * 0.15) * (totalKids.length - 1);
-        if (textW <= maxW + 1 && textH <= maxH + 1) break;
-        totalSize -= 1;
-        totalGuard += 1;
+    var go = $('betPlaceBtn');
+    var goAmt = $('betDraftLabel');
+    var size0u = 0;
+    if (go && go.clientHeight > 10) {
+      var baseGo = Math.max(8, Math.floor(go.clientHeight * 0.62));
+      var goRoom = Math.max(8, go.clientWidth - 12);
+      /* Probe the px size "0u" would get on the place button */
+      var probe = document.createElement('span');
+      probe.textContent = '0u';
+      probe.style.position = 'absolute';
+      probe.style.left = '-9999px';
+      probe.style.whiteSpace = 'nowrap';
+      if (goAmt) {
+        var gcs = window.getComputedStyle(goAmt);
+        probe.style.fontFamily = gcs.fontFamily;
+        probe.style.fontWeight = gcs.fontWeight;
+        probe.style.letterSpacing = gcs.letterSpacing;
+      } else {
+        probe.style.fontWeight = '900';
       }
-      total.style.fontSize = totalSize + 'px';
+      document.body.appendChild(probe);
+      size0u = baseGo;
+      while (size0u > 8) {
+        probe.style.fontSize = size0u + 'px';
+        if (probe.offsetWidth <= goRoom) break;
+        size0u -= 1;
+      }
+      document.body.removeChild(probe);
+      if (goAmt) shrinkFont(goAmt, baseGo, goRoom);
+    }
+    var cancelBtn = $('betCancelBtn');
+    if (cancelBtn && cancelBtn.clientHeight > 10 && size0u > 0) {
+      /* Cancel label ≈ 80% of place-button "0u" size */
+      cancelBtn.style.fontSize = Math.max(8, Math.round(size0u * 0.8)) + 'px';
     }
 
     var wallet = $('betWallet');
@@ -642,17 +790,11 @@
         walletGuard += 1;
       }
     }
-
-    var go = $('betPlaceBtn');
-    var goAmt = $('betDraftLabel');
-    if (go && goAmt && go.clientHeight > 10) {
-      var goSize = Math.max(8, Math.floor(go.clientHeight * 0.62));
-      shrinkFont(goAmt, goSize, go.clientWidth - 12);
-    }
   }
 
   function fitAmountFont() {
     var btn = document.querySelector('#pageBet .m-bet-amt');
+    var amtSize = 0;
     if (btn && btn.clientWidth > 8) {
       var cs = window.getComputedStyle(btn);
       var inner = btn.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0) - 2;
@@ -678,8 +820,38 @@
         document.body.removeChild(probe);
         var line = btn.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0) - 2;
         if (line > 8 && size > line) size = Math.floor(line);
+        amtSize = size;
         var nodes = document.querySelectorAll('#pageBet .m-bet-amt');
         for (var i = 0; i < nodes.length; i++) nodes[i].style.fontSize = size + 'px';
+      }
+    }
+    /* Prefer same px as 1000u amount button; shrink only when text actually overflows */
+    var total = document.querySelector('#pageBet .m-bet-total');
+    if (total && amtSize > 0) {
+      var tk = total.querySelector('.m-bet-total-k');
+      var tv = total.querySelector('.m-bet-total-v');
+      if (tk) tk.style.fontSize = '';
+      if (tv) tv.style.fontSize = '';
+      var tcs = window.getComputedStyle(total);
+      var avail = total.clientWidth
+        - (parseFloat(tcs.paddingLeft) || 0)
+        - (parseFloat(tcs.paddingRight) || 0);
+      var totalSize = amtSize;
+      total.style.fontSize = totalSize + 'px';
+      /* Skip shrink if not laid out yet — avoid collapsing to min size */
+      if (avail > 16) {
+        var tGuard = 0;
+        while (totalSize > 6 && tGuard < 40) {
+          total.style.fontSize = totalSize + 'px';
+          var need = 0;
+          if (tk) need += tk.scrollWidth;
+          if (tv) need += tv.scrollWidth;
+          need += totalSize * 0.08; /* CSS gap: 0.08em */
+          if (need <= avail + 1) break;
+          totalSize -= 1;
+          tGuard += 1;
+        }
+        total.style.fontSize = totalSize + 'px';
       }
     }
     fitOptionFont();
@@ -699,6 +871,7 @@
       resetDraft(true);
     },
     onPlaceBet: function (fn) { hooks.placeBet = fn; },
+    onCancelBets: function (fn) { hooks.cancelBets = fn; },
     onToast: function (fn) { hooks.toast = fn; },
     onBalance: function (fn) { hooks.onBalance = fn; },
     onDraw: function (fn) { hooks.onDraw = fn; },

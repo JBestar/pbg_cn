@@ -737,6 +737,29 @@
     return body + suffix;
   }
 
+  function escHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  /**
+   * Scoreboard-style HTML: digits in .m-font-num (Chakra Petch),
+   * Korean labels like 회차 in .m-font-ko (Paperlogy).
+   */
+  function formatRoundWithDayHtml(round, withSuffix) {
+    var r = parseInt(round, 10) || 0;
+    if (r <= 0) return '-';
+    var html = '<span class="m-font-num">' + r + '</span>'
+      + '(<span class="m-font-num">' + dayRoundOf(r) + '</span>)';
+    if (withSuffix === false) return html;
+    var suffix = t('betRoundSuffix');
+    if (!suffix) return html;
+    return html + '<span class="m-font-ko">' + escHtml(suffix) + '</span>';
+  }
+
   function formatPatternTitleHtml(roomN) {
     var room = t('room' + roomN + 'Title') || ('#' + roomN);
     var suffix = t('patternTitleSuffix');
@@ -790,6 +813,7 @@
     formatRoundLabel: formatRoundLabel,
     dayRoundOf: dayRoundOf,
     formatRoundWithDay: formatRoundWithDay,
+    formatRoundWithDayHtml: formatRoundWithDayHtml,
     formatPatternTitleHtml: formatPatternTitleHtml,
     onChange: function (fn) { if (typeof fn === 'function') listeners.push(fn); },
   };

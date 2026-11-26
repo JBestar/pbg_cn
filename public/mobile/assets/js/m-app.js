@@ -710,6 +710,42 @@
           };
         });
       });
+      Bet.onCancelBets(function () {
+        return api('cancel', { body: {} }).then(function (r) {
+          var json = r.json || {};
+          if (json.status !== 'success') {
+            var code = json.code || '';
+            return {
+              ok: false,
+              code: code,
+              message: (code && I18N.msg(code)) || json.message || I18N.t('histCancelFail'),
+            };
+          }
+          var d = json.data || {};
+          if (d.balance != null) {
+            if (!state.member) state.member = {};
+            state.member.balance = d.balance;
+          }
+          if (d.point != null) {
+            if (!state.member) state.member = {};
+            state.member.point = d.point;
+          }
+          updateHeaderUser({ member: state.member });
+          if (Hist && typeof Hist.refresh === 'function' && $('pageHist') && !$('pageHist').hidden) {
+            Hist.refresh();
+          }
+          return refreshStatus().then(function () {
+            return {
+              ok: true,
+              balance: d.balance,
+              point: d.point,
+              refunded: d.refunded,
+              cancelled: d.cancelled,
+              roundTotal: state.roundTotal,
+            };
+          });
+        });
+      });
       Bet.onDraw(function () {
         ensureMiniFrame();
         scaleVeil();
