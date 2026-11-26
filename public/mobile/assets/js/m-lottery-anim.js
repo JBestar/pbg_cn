@@ -7,11 +7,19 @@
 
   var PLAY_SRC = 'assets/img/pbg/lottery_play.gif';
   var BALL_STAGGER_MS = 1400;
-  var BALL_FLIGHT_MS = 900;
+  var BALL_FLIGHT_MS = 1200;
   var END_BUFFER_MS = 300;
   var TOTAL_BALLS = 6;
+  /* After rail ends, keep veil this long then release to bet UI */
+  var POST_RAIL_HOLD_MS = 1500;
   /* Miniview #lotteryResult uses 45px sprite balls from sp_miniview.png */
   var LOT_BALL_PX = 45;
+
+  var PHASE_IDLE = 'idle';
+  var PHASE_DEFAULT = 'default';   /* remain > 10: default + ladderReady */
+  var PHASE_AWAIT = 'await_draw'; /* ≤10 until result: play GIF */
+  var PHASE_RAIL = 'rail';
+  var PHASE_HOLD = 'hold';       /* post-rail pause before bet UI */
 
   var state = {
     remain: 999,
@@ -28,6 +36,9 @@
   var _countdownCleared = false;
   var _movedToBefore = false;
   var _gifArmedForRound = null;
+  var _phase = PHASE_IDLE;
+  var _awaitRound = 0;
+  var _onCycleDone = null;
   var _rafId = 0;
   var _timers = [];
   var _debugActive = false;
@@ -288,12 +299,57 @@
     }
   }
 
-  /* Miniview: default stays as base; .play GIF overlays on top (never hide default). */
+  function formatLastResultHtml(draw) {
+    if (!draw) return '-';
+    var balls = normalizeNbBalls(draw);
+    var parts = [];
+    for (var i = 0; i < 5; i++) parts.push(pad2(balls[i]));
+    var pb = parseInt(draw.powerball, 10);
+    if (!isFinite(pb) || pb < 0) pb = 0;
+    var sum = draw.ball_sum != null ? parseInt(draw.ball_sum, 10) : NaN;
+    if (!isFinite(sum)) {
+      sum = 0;
+      for (var j = 0; j < 5; j++) sum += parseInt(balls[j], 10) || 0;
+    }
+    /* Miniview: nb…, <cyan>pb</cyan>, <white>sum</white> */
+    return parts.join(', ')
+      + ', <span style="color:#66ffff;" class="b">' + pb + '</span>'
+      + ', <span style="color:#fff;" class="b">' + sum + '</span>';
+  }
+
+  function updateReadyOverlay() {
+    var minEl = $('mLotteryReadyMin');
+    var secEl = $('mLotteryReadySec');
+    var nextEl = $('mLotteryReadyNextRound');
+    var lastEl = $('mLotteryReadyLastRound');
+    var resEl = $('mLotteryReadyLastResult');
+    var remain = Math.max(0, state.remain | 0);
+    var m = Math.floor(remain / 60);
+    var s = remain % 60;
+    if (minEl) minEl.textContent = String(m);
+    if (secEl) secEl.textContent = (s < 10 ? '0' : '') + s;
+    var nextRound = parseInt(state.round, 10) || 0;
+    if (nextEl) nextEl.textContent = nextRound > 0 ? String(nextRound) : '-';
+    var lr = state.lastDraw ? parseInt(state.lastDraw.round, 10) : NaN;
+    if (lastEl) lastEl.textContent = (!isNaN(lr) && lr > 0) ? String(lr) : '-';
+    if (resEl) resEl.innerHTML = formatLastResultHtml(state.lastDraw);
+  }
+
+  function setReadyVisible(on) {
+    var ready = $('mLotteryReady');
+    if (!ready) return;
+    ready.hidden = !on;
+    if (on) updateReadyOverlay();
+  }
+
+  /* Miniview: default stays as base; .play GIF overlays on top (never hide default).
+     #ladderReady shown only when not playing. */
   function showDefaultImg() {
     var def = $('mLotteryDefault');
     var play = $('mLotteryPlay');
     if (def) def.hidden = false;
     if (play) play.hidden = true;
+    setReadyVisible(true);
     if (state.veilOn || _debugActive) {
       requestAnimationFrame(fitStage);
     }
@@ -304,6 +360,7 @@
     var play = $('mLotteryPlay');
     if (def) def.hidden = false;
     if (!play) return;
+    setReadyVisible(false);
     if (forceRestart) {
       play.hidden = true;
       play.src = PLAY_SRC + '?t=' + Date.now();
@@ -357,28 +414,69 @@
     };
   }
 
+  /* powerballMiniView.js TweenMax bezier (lotteryBox 395×265) */
+  var MV_BOX_W = 395;
+  var MV_BOX_H = 265;
+  var MV_RAIL = [
+    { x: 175, y: -5 },
+    { x: -50, y: 5 },
+    { x: -20, y: 300 },
+    { x: 345, y: 210 },
+  ];
+  /* Fraction of flight spent on miniview rail (P0→P3); rest goes to result slot */
+  var RAIL_FRAC = 0.78;
+
   /**
-   * Path: pop from flask top → left rail (CCW half-arc) → down into result row.
-   * Coordinates relative to .m-lottery-stage top-left.
+   * Rail P0–P3 = miniview path scaled into .m-lottery-machine;
+   * P4 = current result-slot landing (already correct).
+   * Coords relative to .m-lottery-stage top-left.
    */
-  function pathForSlot(index, ballSize) {
+  function pathForSlot(index) {
     var stage = $('mLotteryStage');
     var machine = $('mLotteryMachine');
     if (!stage || !machine) return null;
-    var sw = stage.clientWidth || 300;
-    var mh = machine.clientHeight || Math.round(sw * 0.72);
-    var end = slotCenter(index);
-    if (!end) {
-      end = {
-        x: sw * 0.14 + index * ballSize,
-        y: mh + Math.round(sw * (73 / 392)),
+
+    var sr = stage.getBoundingClientRect();
+    var mr = machine.getBoundingClientRect();
+    var ox = mr.left - sr.left;
+    var oy = mr.top - sr.top;
+    var mw = machine.clientWidth || MV_BOX_W;
+    var mh = machine.clientHeight || MV_BOX_H;
+    var sx = mw / MV_BOX_W;
+    var sy = mh / MV_BOX_H;
+
+    function mapMv(pt) {
+      return { x: ox + pt.x * sx, y: oy + pt.y * sy };
+    }
+
+    var p0 = mapMv(MV_RAIL[0]);
+    var p1 = mapMv(MV_RAIL[1]);
+    var p2 = mapMv(MV_RAIL[2]);
+    var p3 = mapMv(MV_RAIL[3]);
+    var p4 = slotCenter(index);
+    if (!p4) {
+      p4 = {
+        x: ox + mw * 0.14 + index * currentBallSize(),
+        y: oy + mh + 8,
       };
     }
-    var p0 = { x: sw * 0.48 - ballSize / 2, y: mh * 0.06 };
-    var p1 = { x: sw * 0.10 - ballSize / 2, y: mh * 0.18 };
-    var p2 = { x: sw * 0.06 - ballSize / 2, y: mh * 0.78 };
-    var p3 = { x: end.x, y: end.y };
-    return { p0: p0, p1: p1, p2: p2, p3: p3 };
+    return { p0: p0, p1: p1, p2: p2, p3: p3, p4: p4 };
+  }
+
+  /** t in 0..1 (already eased): rail cubic then lerp to slot */
+  function sampleFlight(path, t) {
+    if (t <= RAIL_FRAC) {
+      var u = t / RAIL_FRAC;
+      return {
+        x: cubic(path.p0.x, path.p1.x, path.p2.x, path.p3.x, u),
+        y: cubic(path.p0.y, path.p1.y, path.p2.y, path.p3.y, u),
+      };
+    }
+    var v = (t - RAIL_FRAC) / (1 - RAIL_FRAC);
+    return {
+      x: path.p3.x + (path.p4.x - path.p3.x) * v,
+      y: path.p3.y + (path.p4.y - path.p3.y) * v,
+    };
   }
 
   function flyBall(num, index, kind, animGen, delayMs, flightMs) {
@@ -394,7 +492,7 @@
       }
       fitBallSize();
       var ballSize = currentBallSize();
-      var path = pathForSlot(index, ballSize);
+      var path = pathForSlot(index);
       if (!path) return;
 
       var ballId = 'mLotteryBallSlot_' + index;
@@ -421,10 +519,10 @@
           return;
         }
         var t = Math.min(1, (now - t0) / flightMs);
+        /* Power1.easeInOut equivalent */
         var e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-        var x = cubic(path.p0.x, path.p1.x, path.p2.x, path.p3.x, e);
-        var y = cubic(path.p0.y, path.p1.y, path.p2.y, path.p3.y, e);
-        flyer.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+        var pos = sampleFlight(path, e);
+        flyer.style.transform = 'translate(' + pos.x + 'px,' + pos.y + 'px)';
         if (t < 1) {
           _rafId = requestAnimationFrame(step);
           return;
@@ -462,6 +560,78 @@
     ];
   }
 
+  function isCycleActive() {
+    return _phase !== PHASE_IDLE || _railRunning;
+  }
+
+  function needsDrawFetch() {
+    return _phase === PHASE_AWAIT && _awaitRound > 0;
+  }
+
+  function getAwaitRound() {
+    return _awaitRound | 0;
+  }
+
+  function resolveAwaitRound() {
+    var r = parseInt(state.round, 10) || 0;
+    if (!state.canBet && r > 0) return r;
+    /* After slot wrap, status.round may already be N+1 — prefer locked value */
+    if (_awaitRound > 0) return _awaitRound;
+    var last = state.lastDraw ? parseInt(state.lastDraw.round, 10) : 0;
+    if (r > 0 && state.canBet) return Math.max(0, r - 1);
+    return last > 0 ? last + 1 : 0;
+  }
+
+  function resetCycleFlags() {
+    _countdownCleared = false;
+    _movedToBefore = false;
+    _gifArmedForRound = null;
+  }
+
+  function finishCycle() {
+    _phase = PHASE_IDLE;
+    _awaitRound = 0;
+    resetCycleFlags();
+    /* Debug keeps veil until user leaves 설명서; real mode releases to bet UI */
+    if (_debugActive) return;
+    if (typeof _onCycleDone === 'function') {
+      try { _onCycleDone(); } catch (e) { /* ignore */ }
+    }
+  }
+
+  function beginClosedCycle() {
+    bindImageFitListeners();
+    resetCycleFlags();
+    _awaitRound = resolveAwaitRound();
+    if ((state.remain | 0) > 10) {
+      _phase = PHASE_DEFAULT;
+      showDefaultImg();
+      fillBothPanels(state.lastDraw, state.prevDraw);
+    } else {
+      _phase = PHASE_AWAIT;
+      armPlayPhase(true);
+    }
+    fitStage();
+  }
+
+  function armPlayPhase(forceRestartGif) {
+    if (!_awaitRound) _awaitRound = resolveAwaitRound();
+    _phase = PHASE_AWAIT;
+    if (!_movedToBefore) {
+      moveCurrentResultToBefore();
+      _movedToBefore = true;
+    }
+    emptyCurrentResult();
+    setRoundTitle(_awaitRound);
+    if (forceRestartGif || _gifArmedForRound !== _awaitRound) {
+      _gifArmedForRound = _awaitRound;
+      showPlayGif(true);
+    } else {
+      showPlayGif(false);
+    }
+    _countdownCleared = true;
+  }
+
   function startRailAnimation(draw) {
     var r = parseInt(draw && draw.round, 10);
     if (!draw || isNaN(r) || r <= 0) return;
@@ -469,8 +639,10 @@
     if (_railRunning) return;
 
     _lastAnimatedRound = r;
+    _awaitRound = r;
     var animGen = ++_animGen;
     _railRunning = true;
+    _phase = PHASE_RAIL;
     clearTimers();
     hideFlyer();
 
@@ -492,82 +664,63 @@
     later(function () {
       if (animGen !== _animGen) return;
       _railRunning = false;
+      _phase = PHASE_HOLD;
       showDefaultImg();
       hideFlyer();
       var nodes = document.querySelectorAll('#mLotteryResult [id^="mLotteryBallSlot_"]');
       for (var k = 0; k < nodes.length; k++) nodes[k].style.visibility = '';
       fitStage();
+      /* 1.5s then release veil → betting UI */
+      later(function () {
+        if (animGen !== _animGen) return;
+        finishCycle();
+      }, POST_RAIL_HOLD_MS);
     }, BALL_STAGGER_MS * (TOTAL_BALLS - 1) + BALL_FLIGHT_MS + END_BUFFER_MS);
   }
 
-  function renderInstant(draw) {
-    if (!draw) return;
-    if (_railRunning) return;
-    var r = parseInt(draw.round, 10);
-    if (!isNaN(r) && r > 0) _lastAnimatedRound = r;
-    showDefaultImg();
-    fillCurrentResult(draw);
-    hideFlyer();
-  }
-
-  /** Round currently being drawn while veil is up */
-  function expectedDrawRound() {
-    var round = parseInt(state.round, 10) || 0;
-    if (!round) return 0;
-    if (!state.canBet) return round;
-    return Math.max(0, round - 1);
-  }
-
+  /**
+   * default while remain > 10; once ≤10 (or already in await), keep play
+   * until the locked await-round result arrives — ignore remain wrap to ~299.
+   */
   function handleCountdownPhase() {
-    var remain = state.remain | 0;
-    if (!state.veilOn) return;
+    if (_phase === PHASE_RAIL || _phase === PHASE_HOLD) return;
+    if (!state.veilOn && _phase === PHASE_IDLE) return;
 
-    if (remain > 10) {
-      showDefaultImg();
-      if (!_countdownCleared && !_railRunning) {
-        fillBothPanels(state.lastDraw, state.prevDraw);
-      }
+    if (!_awaitRound && state.veilOn) {
+      _awaitRound = resolveAwaitRound();
+    }
+
+    /* Already waiting for draw: stay on play regardless of remain/canBet */
+    if (_phase === PHASE_AWAIT || _countdownCleared) {
+      armPlayPhase(false);
       return;
     }
 
-    /* ≤10s: GIF + move 직전→이전 + clear 직전 + update round title (miniview) */
-    if (_gifArmedForRound !== state.round) {
-      _gifArmedForRound = state.round;
-      if (!_movedToBefore) {
-        moveCurrentResultToBefore();
-        _movedToBefore = true;
-      }
-      emptyCurrentResult();
-      setRoundTitle(expectedDrawRound());
-      showPlayGif(true);
-      _countdownCleared = true;
-    } else {
-      showPlayGif(false);
+    if ((state.remain | 0) > 10) {
+      _phase = PHASE_DEFAULT;
+      showDefaultImg();
+      if (!_railRunning) fillBothPanels(state.lastDraw, state.prevDraw);
+      return;
     }
+
+    armPlayPhase(true);
   }
 
   function tryStartFromDraw() {
-    if (!state.veilOn || _railRunning) return;
+    if (_railRunning || _phase === PHASE_RAIL || _phase === PHASE_HOLD) return;
+    if (_phase !== PHASE_AWAIT && !_countdownCleared) return;
+
+    var expect = _awaitRound || resolveAwaitRound();
+    if (!expect) return;
+
     var draw = state.lastDraw;
     if (!draw) return;
     var dr = parseInt(draw.round, 10);
     if (isNaN(dr) || dr <= 0) return;
+    if (dr !== expect) return;
     if (_lastAnimatedRound === dr) return;
 
-    var expect = expectedDrawRound();
-    var remain = state.remain | 0;
-
-    /* Miniview probes from ≤5s; user also wants fill from 0s — allow both */
-    if (expect && dr === expect) {
-      if (_countdownCleared || remain <= 5 || state.canBet) {
-        startRailAnimation(draw);
-      }
-      return;
-    }
-
-    if (dr > (_lastAnimatedRound || 0) && (_countdownCleared || remain <= 5 || state.canBet)) {
-      startRailAnimation(draw);
-    }
+    startRailAnimation(draw);
   }
 
   function sync(payload) {
@@ -580,13 +733,8 @@
     if (payload.remain != null) state.remain = payload.remain | 0;
     if (payload.canBet != null) state.canBet = !!payload.canBet;
     if (payload.round != null) {
-      var next = parseInt(payload.round, 10) || 0;
-      if (next && next !== state.round) {
-        _countdownCleared = false;
-        _movedToBefore = false;
-        _gifArmedForRound = null;
-      }
-      state.round = next;
+      /* Do NOT reset await/play flags on round bump — cycle owns that */
+      state.round = parseInt(payload.round, 10) || 0;
     }
     if (payload.lastDraw !== undefined) state.lastDraw = payload.lastDraw;
     if (payload.prevDraw !== undefined) state.prevDraw = payload.prevDraw;
@@ -594,27 +742,25 @@
       var was = state.veilOn;
       state.veilOn = !!payload.veilOn;
       if (state.veilOn && !was) {
-        bindImageFitListeners();
-        _movedToBefore = false;
-        _countdownCleared = false;
-        _gifArmedForRound = null;
-        fitStage();
-        if ((state.remain | 0) > 10) {
-          fillBothPanels(state.lastDraw, state.prevDraw);
-        } else {
-          handleCountdownPhase();
+        /* Real close only — ignore veil flicker while canBet */
+        if (_phase === PHASE_IDLE && !state.canBet) beginClosedCycle();
+        else {
+          bindImageFitListeners();
+          fitStage();
         }
       }
-      if (!state.veilOn && was && !_railRunning) {
+      if (!state.veilOn && was && !isCycleActive()) {
         showDefaultImg();
         hideFlyer();
       }
     }
 
-    if (!state.veilOn && !_railRunning) return;
+    if (!state.veilOn && !isCycleActive()) return;
 
     handleCountdownPhase();
     tryStartFromDraw();
+    var ready = $('mLotteryReady');
+    if (ready && !ready.hidden) updateReadyOverlay();
     fitStage();
   }
 
@@ -628,7 +774,7 @@
   }
 
   /**
-   * Debug: treat as betting-closed — show both panels, then 10s GIF+move, then rail.
+   * Debug: same phase machine — default → play await → rail → 1.5s hold.
    */
   function debugRun(optDraw) {
     var veil = $('betVeil');
@@ -640,9 +786,9 @@
     _animGen += 1;
     _railRunning = false;
     _lastAnimatedRound = null;
-    _countdownCleared = false;
-    _movedToBefore = false;
-    _gifArmedForRound = null;
+    resetCycleFlags();
+    _phase = PHASE_IDLE;
+    _awaitRound = 0;
 
     var cur = optDraw && optDraw.round ? optDraw : sampleDraw(1644104, [15, 8, 12, 7, 16], 1);
     var prev = state.prevDraw || sampleDraw(
@@ -667,13 +813,14 @@
     state.remain = 15;
     state.lastDraw = cur;
     state.prevDraw = prev;
+    _awaitRound = nextRound;
+    _phase = PHASE_DEFAULT;
 
     bindImageFitListeners();
     showDefaultImg();
     fillBothPanels(cur, prev);
     requestAnimationFrame(fitStage);
 
-    /* Simulate remain→10: GIF + move current→before + clear + title update */
     later(function () {
       if (!_debugActive) return;
       state.remain = 10;
@@ -681,13 +828,12 @@
       fitStage();
     }, 1200);
 
-    /* Simulate result ready (~0s / ≤5s): rail into 직전 회차 */
     later(function () {
       if (!_debugActive) return;
       state.remain = 0;
       state.lastDraw = demoDraw;
       _lastAnimatedRound = null;
-      startRailAnimation(demoDraw);
+      tryStartFromDraw();
     }, 3500);
   }
 
@@ -696,6 +842,9 @@
     clearTimers();
     _animGen += 1;
     _railRunning = false;
+    _phase = PHASE_IDLE;
+    _awaitRound = 0;
+    resetCycleFlags();
     hideFlyer();
     showDefaultImg();
     var veil = $('betVeil');
@@ -721,9 +870,9 @@
     clearTimers();
     _animGen += 1;
     _railRunning = false;
-    _countdownCleared = false;
-    _movedToBefore = false;
-    _gifArmedForRound = null;
+    _phase = PHASE_IDLE;
+    _awaitRound = 0;
+    resetCycleFlags();
     hideFlyer();
     showDefaultImg();
     emptyCurrentResult();
@@ -739,5 +888,9 @@
     closeDebug: closeDebug,
     isDebug: function () { return _debugActive; },
     isRailRunning: function () { return _railRunning; },
+    isCycleActive: isCycleActive,
+    needsDrawFetch: needsDrawFetch,
+    getAwaitRound: getAwaitRound,
+    onCycleDone: function (fn) { _onCycleDone = fn; },
   };
 })();

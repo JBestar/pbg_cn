@@ -1117,7 +1117,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  overflow: hidden;
+  /* visible so miniview rail (x≈-50, nozzle y≈-5) is not clipped */
+  overflow: visible;
 }
 
 .m-lottery-stage {
@@ -1128,6 +1129,8 @@
   flex-direction: column;
   align-items: stretch;
   gap: 0;
+  /* Allow flyer to follow miniview rail (x≈-50, y≈-5 / y>machine) without clipping */
+  overflow: visible;
 }
 
 /* Miniview #lotteryBox: default always fills the box; GIF overlays on top (contain).
@@ -1166,6 +1169,48 @@
 
 .m-lottery-img[hidden] {
   display: none !important;
+}
+
+/* Miniview #ladderReady on 395×265 machine (top:85px, width:330, margin 0 32) */
+.m-lottery-ready {
+  position: absolute;
+  top: 32.08%; /* 85/265 */
+  left: 8.1%; /* 32/395 */
+  right: 8.1%;
+  z-index: 4;
+  box-sizing: border-box;
+  background-color: #333;
+  border: 1px solid yellow;
+  pointer-events: none;
+}
+
+.m-lottery-ready[hidden] {
+  display: none !important;
+}
+
+.m-lottery-ready-box {
+  text-align: center;
+  padding: clamp(10px, 5%, 20px);
+  font-size: clamp(10px, 3.04vw, 12px);
+  line-height: 1.45;
+}
+
+.m-lottery-ready-time {
+  color: #fff;
+  font-weight: 700;
+}
+
+.m-lottery-ready-time em {
+  font-style: normal;
+}
+
+.m-lottery-ready-result {
+  color: #ffff00;
+  margin-top: 0.2em;
+}
+
+.m-lottery-ready-result #mLotteryReadyLastResult {
+  font-size: 1.25em; /* ~15px when base 12px */
 }
 
 .m-lottery-board {
@@ -1335,36 +1380,47 @@
   pointer-events: none;
 }
 
-/* Prev-result strip: same sprite + ballColorSel, scaled to --bet-ball */
+/* Prev-result strip: same sprite + ballColorSel; --bb = sm, .is-lg → sum/pb size */
 .m-bet-balls .ball_blue,
 .m-bet-balls .ball_red,
 .m-bet-balls .ball_green,
 .m-bet-balls .ball_yellow {
+  --bb: var(--bet-ball);
   display: inline-block;
   position: relative;
-  vertical-align: top;
-  width: var(--bet-ball);
-  height: var(--bet-ball);
+  vertical-align: bottom;
+  width: var(--bb);
+  height: var(--bb);
   background-image: url('../img/pbg/sp_miniview.png');
   background-repeat: no-repeat;
-  background-size: calc(244 * var(--bet-ball) / 45) calc(174 * var(--bet-ball) / 45);
+  background-size: calc(244 * var(--bb) / 45) calc(174 * var(--bb) / 45);
 }
 
-.m-bet-balls .ball_blue { background-position: calc(-75 * var(--bet-ball) / 45) calc(-119 * var(--bet-ball) / 45); }
-.m-bet-balls .ball_red { background-position: calc(-75 * var(--bet-ball) / 45) calc(-54 * var(--bet-ball) / 45); }
-.m-bet-balls .ball_green { background-position: calc(-10 * var(--bet-ball) / 45) calc(-119 * var(--bet-ball) / 45); }
-.m-bet-balls .ball_yellow { background-position: calc(-10 * var(--bet-ball) / 45) calc(-54 * var(--bet-ball) / 45); }
+.m-bet-balls .ball_blue.is-lg,
+.m-bet-balls .ball_red.is-lg,
+.m-bet-balls .ball_green.is-lg,
+.m-bet-balls .ball_yellow.is-lg {
+  --bb: var(--bet-ball-lg);
+}
+
+.m-bet-balls .ball_blue { background-position: calc(-75 * var(--bb) / 45) calc(-119 * var(--bb) / 45); }
+.m-bet-balls .ball_red { background-position: calc(-75 * var(--bb) / 45) calc(-54 * var(--bb) / 45); }
+.m-bet-balls .ball_green { background-position: calc(-10 * var(--bb) / 45) calc(-119 * var(--bb) / 45); }
+.m-bet-balls .ball_yellow { background-position: calc(-10 * var(--bb) / 45) calc(-54 * var(--bb) / 45); }
+
+.m-bet-balls .is-sum { margin-right: 2px; }
+.m-bet-balls .is-pb { margin-left: 2px; }
 
 .m-bet-balls .ballNumber {
   position: absolute;
   left: 0;
   top: 0;
-  width: var(--bet-ball);
-  height: var(--bet-ball);
+  width: var(--bb);
+  height: var(--bb);
   color: #fff;
   font-family: DINWeb-Bold, Tahoma, sans-serif;
-  font-size: calc(var(--bet-ball) * 0.49);
-  line-height: var(--bet-ball);
+  font-size: calc(var(--bb) * 0.49);
+  line-height: var(--bb);
   text-align: center;
   pointer-events: none;
 }

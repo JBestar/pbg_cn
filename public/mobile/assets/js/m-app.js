@@ -23,6 +23,7 @@
     odds: {},
     lastFetchAt: 0,
     lastFetchRound: 0,
+    lastAwaitDrawAt: 0,
     pollTimer: null,
     homeReady: false,
   };
@@ -314,11 +315,15 @@
 
   var tickerLine = '';
   var tickerGen = 0;
+  var tickerItems = [];
+  var tickerIndex = 0;
+  var tickerNavBound = false;
 
   function paintTicker(text) {
     var bar = $('mTicker');
     var track = $('mTickerTrack');
     var a = $('mTickerA');
+    var viewport = $('mTickerViewport');
     if (!bar || !track || !a) return;
     var gen = ++tickerGen;
     tickerLine = text || I18N.t('tickerEmpty');
@@ -327,7 +332,8 @@
     requestAnimationFrame(function () {
       if (gen !== tickerGen) return;
       if (track._run) track._run.cancel();
-      var from = bar.clientWidth || bar.offsetWidth || 320;
+      var host = viewport || bar;
+      var from = host.clientWidth || host.offsetWidth || 320;
       var textW = a.offsetWidth || 1;
       var glyph = textW / Math.max(Array.from(tickerLine).length, 1);
       var pxPerMs = glyph / 280;
@@ -343,9 +349,41 @@
     });
   }
 
+  function showTickerAt(index) {
+    if (!tickerItems.length) {
+      tickerIndex = 0;
+      paintTicker(I18N.t('tickerEmpty'));
+      return;
+    }
+    var n = tickerItems.length;
+    tickerIndex = ((index % n) + n) % n;
+    paintTicker(tickerItems[tickerIndex]);
+  }
+
+  function bindTickerNav() {
+    if (tickerNavBound) return;
+    var prev = $('mTickerPrev');
+    var next = $('mTickerNext');
+    if (!prev || !next) return;
+    tickerNavBound = true;
+    prev.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      showTickerAt(tickerIndex - 1);
+    });
+    next.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      showTickerAt(tickerIndex + 1);
+    });
+  }
+
   function loadTicker() {
     var bar = $('mTicker');
     if (!bar || !state.token) return Promise.resolve();
+    bindTickerNav();
+    tickerItems = [];
+    tickerIndex = 0;
     paintTicker(I18N.t('tickerEmpty'));
     return api('notice_list', { qs: '&limit=20' }).then(function (r) {
       var rows = (r.json && r.json.status === 'success' && Array.isArray(r.json.data)) ? r.json.data : [];
@@ -353,11 +391,12 @@
       rows.forEach(function (n) {
         var title = String(n.title || '').trim();
         var body = String(n.content || '').replace(/\s+/g, ' ').trim();
-        if (title && body && body !== title) parts.push(title + ' ' + body);
+        if (title && body && body !== title) parts.push(title + ' — ' + body);
         else if (title) parts.push(title);
         else if (body) parts.push(body);
       });
-      paintTicker(parts.join('    ·    '));
+      tickerItems = parts;
+      showTickerAt(0);
     });
   }
 
@@ -401,6 +440,10 @@
         state.lastFetchRound = round;
         return Promise.all([refreshDraws(), refreshPatternBox()]);
       }
+      var Anim = window.PBGM_LotteryAnim;
+      var awaitRound = (Anim && typeof Anim.getAwaitRound === 'function') ? (Anim.getAwaitRound() | 0) : 0;
+      /* Play-await: refresh list so worker/DB updates reach LotteryAnim */
+      if (awaitRound > 0) return refreshDraws();
     }).catch(function (err) {
       console.warn('fetch_draw', err);
     });
@@ -431,10 +474,19 @@
       }
       syncBetBoard();
 
+      var Anim = window.PBGM_LotteryAnim;
+      var awaiting = Anim && typeof Anim.needsDrawFetch === 'function' && Anim.needsDrawFetch();
       var crossedZero = prevRemain > 0 && state.remainSeconds === 0;
       var nearDraw = state.remainSeconds <= 5;
-      if (crossedZero || nearDraw) {
-        return maybeFetchDraw(crossedZero);
+      if (crossedZero || nearDraw || awaiting) {
+        /* force only on zero-cross; awaiting uses 4s fetch throttle + 2s draws poll */
+        return maybeFetchDraw(!!crossedZero).then(function () {
+          if (!awaiting) return;
+          var now = Date.now();
+          if (now - (state.lastAwaitDrawAt || 0) < 2000) return;
+          state.lastAwaitDrawAt = now;
+          return refreshDraws();
+        });
       }
     });
   }
@@ -721,6 +773,12 @@
       Bet.onDraw(function () {
         fitLotteryAnim();
       });
+      var AnimWire = window.PBGM_LotteryAnim;
+      if (AnimWire && typeof AnimWire.onCycleDone === 'function') {
+        AnimWire.onCycleDone(function () {
+          if (Bet && typeof Bet.releaseVeil === 'function') Bet.releaseVeil();
+        });
+      }
     }
 
     if (Hist) {
@@ -762,18 +820,23 @@
 
     Nav.bind();
     Nav.onPage(function (page) {
-      var Anim = window.PBGM_LotteryAnim;
       if (page === 'manual') {
         showPage('manual');
+        /* Debug lottery anim on 설명서 — disabled
+        var Anim = window.PBGM_LotteryAnim;
         if (Anim && typeof Anim.debugRun === 'function') {
           var latest = (Draws && typeof Draws.getLatest === 'function') ? Draws.getLatest() : null;
           Anim.debugRun(latest);
         }
+        */
         return;
       }
+      /* Debug lottery anim cleanup — disabled with debugRun above
+      var Anim = window.PBGM_LotteryAnim;
       if (Anim && typeof Anim.isDebug === 'function' && Anim.isDebug() && typeof Anim.closeDebug === 'function') {
         Anim.closeDebug(true);
       }
+      */
       showPage(page);
       if (page !== 'betsLive' && Mgmt && typeof Mgmt.stopLive === 'function') {
         Mgmt.stopLive();

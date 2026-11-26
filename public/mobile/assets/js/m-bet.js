@@ -29,8 +29,8 @@
   /* After a successful bet, ignore an older (smaller) status total for this long */
   var TOTAL_HOLD_MS = 2500;
 
-  /* Keep veil after reopen so rail (≈8s) / late draw can finish */
-  var VEIL_HOLD_MS = 9000;
+  /* Leave transition only — post-rail 1.5s hold lives in LotteryAnim */
+  var VEIL_LEAVE_MS = 700;
 
   var state = {
     mode: null,
@@ -226,25 +226,28 @@
   function syncLotteryAnim() {
     var Anim = window.PBGM_LotteryAnim;
     if (!Anim || typeof Anim.sync !== 'function') return;
-    var veil = $('betVeil');
-    var visible = !!(veil && !veil.hidden);
+    /* Use logical veilOn only — visible-during-leave must not re-enter a cycle */
     Anim.sync({
       remain: state.remain,
       canBet: state.canBet,
       round: state.round,
       lastDraw: state.lastDraw,
       prevDraw: state.prevDraw,
-      veilOn: visible || state.veilOn,
+      veilOn: state.veilOn,
     });
   }
 
   function scheduleVeilHide(veil) {
     var Anim = window.PBGM_LotteryAnim;
     clearTimeout(state.veilTimer);
-    state.veilTimer = setTimeout(function waitRail() {
+    state.veilTimer = setTimeout(function waitCycle() {
       if (state.veilOn) return;
+      if (Anim && typeof Anim.isCycleActive === 'function' && Anim.isCycleActive()) {
+        state.veilTimer = setTimeout(waitCycle, 200);
+        return;
+      }
       if (Anim && typeof Anim.isRailRunning === 'function' && Anim.isRailRunning()) {
-        state.veilTimer = setTimeout(waitRail, 400);
+        state.veilTimer = setTimeout(waitCycle, 200);
         return;
       }
       veil.classList.add('is-leave');
@@ -253,8 +256,21 @@
           veil.hidden = true;
           syncLotteryAnim();
         }
-      }, 700);
-    }, VEIL_HOLD_MS);
+      }, VEIL_LEAVE_MS);
+    }, 0);
+  }
+
+  function releaseVeil() {
+    var veil = $('betVeil');
+    var Anim = window.PBGM_LotteryAnim;
+    if (Anim && typeof Anim.isDebug === 'function' && Anim.isDebug()) return;
+    if (!state.veilOn && veil && veil.hidden) {
+      syncLotteryAnim();
+      return;
+    }
+    state.veilOn = false;
+    syncLotteryAnim();
+    if (veil) scheduleVeilHide(veil);
   }
 
   function renderVeil() {
@@ -263,28 +279,22 @@
     var Anim = window.PBGM_LotteryAnim;
     if (Anim && typeof Anim.isDebug === 'function' && Anim.isDebug()) return;
     var closed = !state.canBet && state.round > 0;
-    var railBusy = Anim && typeof Anim.isRailRunning === 'function' && Anim.isRailRunning();
-    if (closed) {
+    var cycleActive = Anim && typeof Anim.isCycleActive === 'function' && Anim.isCycleActive();
+    /* Keep veil for whole cycle: default → play await → rail → 1.5s hold */
+    if (closed || cycleActive) {
       clearTimeout(state.veilTimer);
       veil.hidden = false;
       veil.classList.remove('is-leave');
       state.veilOn = true;
       syncLotteryAnim();
-      if (typeof hooks.onDraw === 'function') hooks.onDraw();
+      if (closed && typeof hooks.onDraw === 'function') hooks.onDraw();
       return;
     }
     if (!state.veilOn) {
       syncLotteryAnim();
       return;
     }
-    /* Keep veil while rail finishes, then hold briefly so last ball is visible */
-    if (railBusy) {
-      syncLotteryAnim();
-      return;
-    }
-    state.veilOn = false;
-    syncLotteryAnim(); /* still visible during hold — allow late draw anim */
-    scheduleVeilHide(veil);
+    releaseVeil();
   }
 
   function markSpan(isP) {
@@ -323,19 +333,17 @@
     return ballColor;
   }
 
-  /* kind: 'sum' | 'nb' | 'pb' — nb/pb use miniview sprite; sum keeps CSS ball */
+  /* kind: 'sum' | 'nb' | 'pb' — same miniview sprite; sum/pb use lg size; sum always yellow */
   function ballHtml(n, kind) {
     var num = parseInt(n, 10);
     if (!isFinite(num) || num < 0) return '';
-    if (kind === 'sum') {
-      return '<span class="m-bet-ball is-sum" style="--ball-color:#f1c40f" aria-label="sum ' + num + '">'
-        + '<span class="m-bet-ball-face" aria-hidden="true"></span>'
-        + '<span class="m-bet-ball-n">' + escHtml(String(num)) + '</span>'
-        + '</span>';
-    }
-    var label = kind === 'pb' ? String(num) : pad2(num);
-    var color = ballColorSel(label);
-    return '<span class="ball_' + color + '" aria-label="' + kind + ' ' + label + '">'
+    var label = kind === 'nb' ? pad2(num) : String(num);
+    var color = kind === 'sum'
+      ? 'yellow'
+      : ballColorSel(kind === 'nb' ? pad2(num) : String(num));
+    var sizeCls = (kind === 'sum' || kind === 'pb') ? ' is-lg' : '';
+    var kindCls = kind === 'sum' ? ' is-sum' : (kind === 'pb' ? ' is-pb' : '');
+    return '<span class="ball_' + color + sizeCls + kindCls + '" aria-label="' + kind + ' ' + label + '">'
       + '<span class="ballNumber">' + escHtml(label) + '</span>'
       + '</span>';
   }
@@ -921,6 +929,7 @@
     onToast: function (fn) { hooks.toast = fn; },
     onBalance: function (fn) { hooks.onBalance = fn; },
     onDraw: function (fn) { hooks.onDraw = fn; },
+    releaseVeil: releaseVeil,
     labelFor: modeLabel,
     AMOUNTS: AMOUNTS,
   };
