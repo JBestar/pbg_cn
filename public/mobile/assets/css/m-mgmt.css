@@ -507,40 +507,98 @@
   color: #eaf2ff;
 }
 
+/* Shared title bar (충전/환전/베팅내역/베팅기록/…). Ocean → royal blue. */
 .m-charge-page-h {
+  box-sizing: border-box;
   display: grid;
-  grid-template-columns: 40px 1fr 40px;
+  grid-template-columns: 34px 1fr 34px;
   align-items: center;
-  gap: 6px;
-  padding: 10px 10px;
-  background: linear-gradient(180deg, #8dff7a 0%, #3ecf4a 55%, #249a32 100%);
-  color: #0a1a0a;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset;
+  gap: 8px;
+  height: 45px;
+  min-height: 45px;
+  padding: 0 12px;
+  background: linear-gradient(180deg, #1E88E5 0%, #022964 100%);
+  color: #FFFFFF;
+  border-top: 1px solid rgba(255, 255, 255, 0.4);
+  border-bottom: 2px solid #082E6B;
+  box-shadow: 0 3px 8px rgba(13, 71, 161, 0.25);
 }
 
 .m-charge-page-title {
   margin: 0;
   text-align: center;
-  font-size: 16px;
-  font-weight: 900;
+  font-size: clamp(16px, 6.2vw, 28px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #FFFFFF;
+  text-shadow: 0 2px 4px rgba(5, 25, 65, 0.45);
 }
 
+.m-charge-page-title:lang(ko) {
+  font-family: 'Pretendard', 'Inter', 'Noto Sans SC', 'Noto Sans TC', sans-serif;
+}
+
+.m-charge-page-title:lang(en) {
+  font-family: 'Inter', 'Pretendard', 'Noto Sans SC', 'Noto Sans TC', sans-serif;
+}
+
+.m-charge-page-title:lang(zh-CN),
+.m-charge-page-title:lang(zh) {
+  font-family: 'Noto Sans SC', 'Inter', 'Pretendard', 'Noto Sans TC', sans-serif;
+}
+
+.m-charge-page-title:lang(zh-TW),
+.m-charge-page-title:lang(zh-HK) {
+  font-family: 'Noto Sans TC', 'Noto Sans SC', 'Inter', 'Pretendard', sans-serif;
+}
+
+/* Rounded rectangle glass controls */
 .m-charge-page-back,
 .m-charge-page-close {
-  width: 36px;
-  height: 36px;
-  border: 0;
+  box-sizing: border-box;
+  width: 34px;
+  height: 34px;
+  margin: 0;
+  padding: 0;
+  border: 1.5px solid rgba(180, 225, 255, 0.7);
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.35);
-  color: #0a1a0a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.18);
+  color: #FFFFFF;
   font-size: 18px;
-  font-weight: 900;
-  line-height: 1;
+  font-weight: 800;
+  line-height: 0;
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.35),
+    0 2px 4px rgba(0, 0, 0, 0.15);
+  transition: background 0.15s ease, transform 0.15s ease;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .m-charge-page-close {
-  font-size: 24px;
+  font-size: 22px;
+}
+
+.m-charge-page-back svg,
+.m-charge-page-close svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  stroke: #FFFFFF;
+}
+
+.m-charge-page-back:active,
+.m-charge-page-close:active {
+  background: rgba(255, 255, 255, 0.32);
+  transform: scale(0.92);
 }
 
 .m-charge-page-b {
@@ -756,28 +814,54 @@
   padding-top: 4px;
 }
 
+/* Shared light sheet table (베팅기록 / 베팅내역 / 하부관리 …) */
 .m-bets-table-wrap {
   overflow: auto;
   max-height: calc(100vh - 210px);
   border-radius: 10px;
-  border: 1px solid rgba(140, 190, 255, 0.14);
-  background: rgba(8, 18, 36, 0.55);
+  border: 1px solid rgba(47, 127, 224, 0.45);
+  background: rgba(255, 255, 255, 0.82);
 }
 
 .m-bets-table {
+  --bets-th-h: 27px;
   width: 100%;
   border-collapse: collapse;
-  font-size: 11px;
+  font-size: calc(var(--bets-th-h) * 0.55);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+.m-bets-table:lang(ko) {
+  font-family: 'Pretendard', 'Inter', 'Noto Sans SC', 'Noto Sans TC', sans-serif;
+}
+
+.m-bets-table:lang(en) {
+  font-family: 'Inter', 'Pretendard', 'Noto Sans SC', 'Noto Sans TC', sans-serif;
+}
+
+.m-bets-table:lang(zh-CN),
+.m-bets-table:lang(zh) {
+  font-family: 'Noto Sans SC', 'Inter', 'Pretendard', 'Noto Sans TC', sans-serif;
+}
+
+.m-bets-table:lang(zh-TW),
+.m-bets-table:lang(zh-HK) {
+  font-family: 'Noto Sans TC', 'Noto Sans SC', 'Inter', 'Pretendard', sans-serif;
 }
 
 .m-bets-table th {
   position: sticky;
   top: 0;
   z-index: 1;
-  padding: 8px 4px;
+  box-sizing: border-box;
+  height: var(--bets-th-h);
+  padding: 0 4px;
   background: linear-gradient(180deg, #3d8fff 0%, #1a5fd4 55%, #0d4aa8 100%);
   color: #fff;
-  font-weight: 700;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
   white-space: nowrap;
   text-align: center;
   vertical-align: middle;
@@ -785,45 +869,160 @@
 }
 
 .m-bets-table td {
-  padding: 8px 4px;
+  box-sizing: border-box;
+  height: var(--bets-th-h);
+  padding: 0 4px;
   text-align: center;
   vertical-align: middle;
-  color: #e8f0ff;
-  border-bottom: 1px solid rgba(120, 150, 190, 0.12);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  color: #1a2744;
+  border-bottom: 1px solid rgba(120, 150, 190, 0.18);
 }
 
 .m-bets-table tr.m-bets-sep td {
-  border-top: 2px solid rgba(220, 60, 60, 0.55);
+  border-top: 2px solid rgba(47, 127, 224, 0.28);
 }
 
 .m-bets-table tr.m-bets-row--light td {
-  background: #3a4d6e;
-  color: #f2f6ff;
+  background: #ffffff;
+  color: #1a2744;
 }
 
 .m-bets-table tr.m-bets-row--dark td {
-  background: #121a2a;
-  color: #d8e2f5;
+  background: #e7f4ff;
+  color: #1a2744;
 }
 
 .m-bets-pick {
   text-align: center !important;
-  max-width: 42vw;
-  word-break: break-word;
 }
 
 .m-bets-pick-inner {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 0 2px;
-  min-height: 28px;
+  min-height: 0;
   line-height: 1;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+/* Compact 5-col bet list: fixed round/pick/result; amt+win share the rest */
+.m-bets-table--compact {
+  table-layout: fixed;
+  width: 100%;
+}
+
+.m-bets-table--compact col.m-col-round { width: 7.6ch; }
+.m-bets-table--compact col.m-col-pick { width: 5.4em; }
+.m-bets-table--compact col.m-col-result { width: 32px; }
+.m-bets-table--compact col.m-col-amt,
+.m-bets-table--compact col.m-col-win { width: auto; }
+
+.m-bets-table--compact th,
+.m-bets-table--compact td {
+  overflow: hidden;
+}
+
+.m-bets-table--compact td.m-bets-round,
+.m-bets-table--compact td.m-bets-pick,
+.m-bets-table--compact td.m-bets-result {
+  text-overflow: clip;
+}
+
+.m-bets-table--compact td.m-bets-amt,
+.m-bets-table--compact td.m-bets-win {
+  font-weight: 700;
+}
+
+/* Money cell marquee (R→L when overflowing) */
+.m-bets-mq {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+.m-bets-mq-track {
+  display: inline-block;
+  white-space: nowrap;
+  line-height: var(--bets-th-h);
   vertical-align: middle;
 }
 
-/* 배팅기록: the table box fills the space between the title bar and the bottom nav; rows scroll inside it */
+.m-bets-mq-track.is-fit {
+  max-width: 100%;
+}
+
+/* Result status badges — 24px circle + 14px official icons (Heroicons solid / Lucide) */
+.m-bets-res {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  vertical-align: middle;
+  line-height: 0;
+  color: #FFFFFF;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.m-bets-res-svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+}
+
+.m-bets-res--win {
+  background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+  box-shadow: 0 2px 5px rgba(16, 185, 129, 0.35);
+}
+
+.m-bets-res--lose {
+  background: #94A3B8;
+  box-shadow: 0 1px 3px rgba(71, 85, 105, 0.28);
+}
+
+.m-bets-res--wait {
+  background: #CBD5E1;
+  color: #475569;
+  box-shadow: 0 1px 3px rgba(100, 116, 139, 0.22);
+}
+
+.m-bets-res--cancel {
+  background: #EF4444;
+  box-shadow: 0 2px 5px rgba(239, 68, 68, 0.35);
+  cursor: default;
+}
+
+button.m-bets-res--cancel {
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+button.m-bets-res--cancel:active {
+  transform: scale(0.9);
+}
+
+button.m-bets-res--cancel:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* 배팅기록 layout: full-bleed shared sheet table */
 .m-app-main:has(#pageHist:not([hidden])) {
   overflow: hidden;
   padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
@@ -841,6 +1040,7 @@
   flex: 1 1 auto;
   min-height: 0;
   padding-bottom: 0;
+  color: #1a2744;
 }
 
 #pageHist .m-charge-page-b {
@@ -848,33 +1048,34 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  padding-bottom: 4px;
+  padding: 0;
 }
 
 #pageHist .m-bets-table-wrap {
   flex: 1 1 auto;
   min-height: 0;
   max-height: none;
-}
-
-/* 배팅기록: 회차·배팅금·당첨금·결과 stay on one line; only 선택 takes the spare width and may wrap */
-#pageHist .m-bets-table td {
-  white-space: nowrap;
-}
-
-#pageHist .m-bets-table td.m-bets-pick {
   width: 100%;
-  max-width: none;
-  white-space: normal;
-  word-break: keep-all;
+  border-radius: 0;
+  border-left: 0;
+  border-right: 0;
 }
 
-#pageHist .m-bets-pick-inner {
-  row-gap: 3px;
+#pageHist .m-bets-pb-ball {
+  width: calc(var(--bets-th-h) * 0.78);
+  height: calc(var(--bets-th-h) * 0.78);
+  font-size: calc(var(--bets-th-h) * 0.42);
 }
 
-#pageHist .m-bets-badge {
-  white-space: nowrap;
+#pageHist .m-mgmt-loading,
+#pageHist .m-mgmt-empty,
+#pageHist .m-charge-empty {
+  color: #3a5a88 !important;
+}
+
+#pageHist .m-bets-round-day,
+#pageHist .m-bets-pick-ratio {
+  color: #3a5a88;
 }
 
 .m-bets-mark {
@@ -1429,76 +1630,6 @@
   color: #1a2744;
 }
 
-/* Title bar was ~56px (10px padding + 36px controls). 80% is 45px, and the title fills that height. */
-#pageBetsAll .m-charge-page-h {
-  box-sizing: border-box;
-  height: 45px;
-  min-height: 45px;
-  padding: 0 8px;
-  grid-template-columns: 40px 1fr 40px;
-  gap: 4px;
-}
-
-#pageBetsAll .m-charge-page-title {
-  font-size: 28px;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-}
-
-#pageBetsAll .m-charge-page-title:lang(ko) {
-  font-family: 'Pretendard', 'Inter', 'Noto Sans SC', 'Noto Sans TC', sans-serif;
-}
-
-#pageBetsAll .m-charge-page-title:lang(en) {
-  font-family: 'Inter', 'Pretendard', 'Noto Sans SC', 'Noto Sans TC', sans-serif;
-}
-
-#pageBetsAll .m-charge-page-title:lang(zh-CN),
-#pageBetsAll .m-charge-page-title:lang(zh) {
-  font-family: 'Noto Sans SC', 'Inter', 'Pretendard', 'Noto Sans TC', sans-serif;
-}
-
-#pageBetsAll .m-charge-page-title:lang(zh-TW),
-#pageBetsAll .m-charge-page-title:lang(zh-HK) {
-  font-family: 'Noto Sans TC', 'Noto Sans SC', 'Inter', 'Pretendard', sans-serif;
-}
-
-#pageBetsAll .m-charge-page-back,
-#pageBetsAll .m-charge-page-close {
-  box-sizing: border-box;
-  width: 36px;
-  height: 36px;
-  margin: 0 auto;
-  padding: 0;
-  border: 1.5px solid #7ed85a;
-  border-radius: 12px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: #9eec76;
-  color: #ffffff;
-  line-height: 0;
-  box-shadow: 0 3px 6px rgba(0, 102, 204, 0.12);
-  transition: all 0.15s ease;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-#pageBetsAll .m-charge-page-back svg,
-#pageBetsAll .m-charge-page-close svg {
-  display: block;
-  width: 20px;
-  height: 20px;
-  flex: 0 0 auto;
-}
-
-#pageBetsAll .m-charge-page-back:active,
-#pageBetsAll .m-charge-page-close:active {
-  transform: scale(0.92);
-}
-
 #pageBetsAll .m-charge-page-b {
   flex: 1 1 auto;
   min-height: 0;
@@ -1849,7 +1980,7 @@
   width: calc(var(--bets-th-h) * 0.75);
   height: calc(var(--bets-th-h) * 0.75);
   font-size: calc(var(--bets-th-h) * 0.42);
-#F5C400;}
+}
 
 #pageBetsAll .m-bets-table--all td.m-bets-win,
 #pageBetsAll .m-bets-table--all td.m-bets-amt {

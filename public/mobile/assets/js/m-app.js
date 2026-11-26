@@ -173,7 +173,7 @@
     }
     var appMain = $('appMain');
     if (appMain) {
-      var betsLight = name === 'betsAll';
+      var betsLight = name === 'betsAll' || name === 'hist';
       var detailBg = !betsLight && (name === 'mgmt' || name === 'charge' || name === 'exchange'
         || name === 'point' || name === 'betsLive' || name === 'wins'
         || name === 'inquiry' || name === 'notice');

@@ -54,14 +54,18 @@
     var html = mgmt.betsLiveTableHtml(state.rows, {
       cancelRound: state.canBet ? state.round : 0,
       busyId: state.busyId,
+      compact: true,
+      resultIcons: true,
     });
     if (html === state.html && body.querySelector('.m-bets-table-wrap')) return;
     var oldWrap = body.querySelector('.m-bets-table-wrap');
     var top = oldWrap ? oldWrap.scrollTop : 0;
+    if (typeof mgmt.stopBetsCellMarquees === 'function') mgmt.stopBetsCellMarquees(body);
     body.innerHTML = html;
     state.html = html;
     var wrap = body.querySelector('.m-bets-table-wrap');
     if (wrap && top) wrap.scrollTop = top;
+    if (typeof mgmt.startBetsCellMarquees === 'function') mgmt.startBetsCellMarquees(body);
   }
 
   function load(silent) {
