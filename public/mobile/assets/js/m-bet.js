@@ -29,8 +29,8 @@
   /* After a successful bet, ignore an older (smaller) status total for this long */
   var TOTAL_HOLD_MS = 2500;
 
-  /* Keep the closed mini view up after betting reopens so the last ball can finish */
-  var VEIL_HOLD_MS = 4000;
+  /* Keep veil after reopen so rail (≈8s) / late draw can finish */
+  var VEIL_HOLD_MS = 9000;
 
   var state = {
     mode: null,
@@ -41,6 +41,7 @@
     odds: {},
     member: { uid: '', name: '', balance: 0, point: 0 },
     lastDraw: null,
+    prevDraw: null,
     busy: false,
     roundTotal: 0,
     totalHoldUntil: 0,
@@ -222,28 +223,68 @@
     scheduleFit();
   }
 
+  function syncLotteryAnim() {
+    var Anim = window.PBGM_LotteryAnim;
+    if (!Anim || typeof Anim.sync !== 'function') return;
+    var veil = $('betVeil');
+    var visible = !!(veil && !veil.hidden);
+    Anim.sync({
+      remain: state.remain,
+      canBet: state.canBet,
+      round: state.round,
+      lastDraw: state.lastDraw,
+      prevDraw: state.prevDraw,
+      veilOn: visible || state.veilOn,
+    });
+  }
+
+  function scheduleVeilHide(veil) {
+    var Anim = window.PBGM_LotteryAnim;
+    clearTimeout(state.veilTimer);
+    state.veilTimer = setTimeout(function waitRail() {
+      if (state.veilOn) return;
+      if (Anim && typeof Anim.isRailRunning === 'function' && Anim.isRailRunning()) {
+        state.veilTimer = setTimeout(waitRail, 400);
+        return;
+      }
+      veil.classList.add('is-leave');
+      state.veilTimer = setTimeout(function () {
+        if (!state.veilOn) {
+          veil.hidden = true;
+          syncLotteryAnim();
+        }
+      }, 700);
+    }, VEIL_HOLD_MS);
+  }
+
   function renderVeil() {
     var veil = $('betVeil');
     if (!veil) return;
+    var Anim = window.PBGM_LotteryAnim;
+    if (Anim && typeof Anim.isDebug === 'function' && Anim.isDebug()) return;
     var closed = !state.canBet && state.round > 0;
+    var railBusy = Anim && typeof Anim.isRailRunning === 'function' && Anim.isRailRunning();
     if (closed) {
       clearTimeout(state.veilTimer);
       veil.hidden = false;
       veil.classList.remove('is-leave');
       state.veilOn = true;
+      syncLotteryAnim();
       if (typeof hooks.onDraw === 'function') hooks.onDraw();
       return;
     }
-    if (!state.veilOn) return;
+    if (!state.veilOn) {
+      syncLotteryAnim();
+      return;
+    }
+    /* Keep veil while rail finishes, then hold briefly so last ball is visible */
+    if (railBusy) {
+      syncLotteryAnim();
+      return;
+    }
     state.veilOn = false;
-    clearTimeout(state.veilTimer);
-    state.veilTimer = setTimeout(function () {
-      if (state.veilOn) return;
-      veil.classList.add('is-leave');
-      state.veilTimer = setTimeout(function () {
-        if (!state.veilOn) veil.hidden = true;
-      }, 700);
-    }, VEIL_HOLD_MS);
+    syncLotteryAnim(); /* still visible during hold — allow late draw anim */
+    scheduleVeilHide(veil);
   }
 
   function markSpan(isP) {
@@ -252,47 +293,50 @@
     return '<span class="' + cls + '">' + txt + '</span>';
   }
 
-  /* Same palette as powerball mini view (n % 4 cycle). */
-  function miniBallColor(n) {
-    n = parseInt(n, 10);
-    if (!isFinite(n) || n < 0) return 'blue';
-    switch (n) {
-      case 1: case 5: case 9: case 13: case 17: case 21: case 25:
-        return 'red';
-      case 2: case 6: case 10: case 14: case 18: case 22: case 26:
-        return 'yellow';
-      case 3: case 7: case 11: case 15: case 19: case 23: case 27:
-        return 'green';
-      default:
-        return 'blue';
-    }
-  }
-
   function pad2(n) {
     n = parseInt(n, 10);
     if (!isFinite(n) || n < 0) return '00';
     return (n < 10 ? '0' : '') + n;
   }
 
-  /* kind: 'sum' | 'nb' | 'pb' — sum/pb large; nb uses mini-view color + 01 format; pb no leading zero */
+  /* Exact port of powerballMiniView.js ballColorSel */
+  function ballColorSel(num) {
+    var ballColor = 'blue';
+    switch (num) {
+      case '01': case '1': case '05': case '5': case '09': case '9':
+      case '13': case '17': case '21': case '25':
+        ballColor = 'red';
+        break;
+      case '02': case '2': case '06': case '6': case '10': case '14':
+      case '18': case '22': case '26':
+        ballColor = 'yellow';
+        break;
+      case '03': case '3': case '07': case '7': case '11': case '15':
+      case '19': case '23': case '27':
+        ballColor = 'green';
+        break;
+      case '0': case '00': case '04': case '4': case '08': case '8':
+      case '12': case '16': case '20': case '24': case '28':
+        ballColor = 'blue';
+        break;
+    }
+    return ballColor;
+  }
+
+  /* kind: 'sum' | 'nb' | 'pb' — nb/pb use miniview sprite; sum keeps CSS ball */
   function ballHtml(n, kind) {
     var num = parseInt(n, 10);
     if (!isFinite(num) || num < 0) return '';
-    var label;
-    var cls;
     if (kind === 'sum') {
-      label = String(num);
-      cls = 'm-bet-ball is-sum';
-    } else if (kind === 'pb') {
-      label = String(num);
-      cls = 'm-bet-ball is-pb';
-    } else {
-      label = pad2(num);
-      cls = 'm-bet-ball is-nb ball_' + miniBallColor(num);
+      return '<span class="m-bet-ball is-sum" style="--ball-color:#f1c40f" aria-label="sum ' + num + '">'
+        + '<span class="m-bet-ball-face" aria-hidden="true"></span>'
+        + '<span class="m-bet-ball-n">' + escHtml(String(num)) + '</span>'
+        + '</span>';
     }
-    return '<span class="' + cls + '" aria-label="' + kind + ' ' + label + '">'
-      + '<span class="m-bet-ball-face" aria-hidden="true"></span>'
-      + '<span class="m-bet-ball-n">' + escHtml(label) + '</span>'
+    var label = kind === 'pb' ? String(num) : pad2(num);
+    var color = ballColorSel(label);
+    return '<span class="ball_' + color + '" aria-label="' + kind + ' ' + label + '">'
+      + '<span class="ballNumber">' + escHtml(label) + '</span>'
       + '</span>';
   }
 
@@ -541,6 +585,7 @@
       };
     }
     if (payload.lastDraw !== undefined) state.lastDraw = payload.lastDraw;
+    if (payload.prevDraw !== undefined) state.prevDraw = payload.prevDraw;
     renderLive();
     renderWallet();
     renderOdds();
@@ -548,6 +593,7 @@
     renderTotal();
     renderSelection();
     scheduleFit();
+    syncLotteryAnim();
   }
 
   function bind() {

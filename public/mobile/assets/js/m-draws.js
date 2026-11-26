@@ -121,5 +121,8 @@
     getLatest: function () {
       return (cache.draws && cache.draws.length) ? cache.draws[0] : null;
     },
+    getPrevious: function () {
+      return (cache.draws && cache.draws.length > 1) ? cache.draws[1] : null;
+    },
   };
 })();

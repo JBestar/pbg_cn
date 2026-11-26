@@ -10,9 +10,6 @@
   var TOKEN_KEY = 'pbg_m_token';
   var REQUEST_TIMEOUT_MS = 10000;
   var API_BASE = resolveApiBase();
-  var MINI_W = 830;
-  var MINI_H = 273;
-
   var state = {
     token: readToken(),
     busy: false,
@@ -254,40 +251,16 @@
       odds: state.odds,
       member: state.member,
       lastDraw: (Draws && typeof Draws.getLatest === 'function') ? Draws.getLatest() : null,
+      prevDraw: (Draws && typeof Draws.getPrevious === 'function') ? Draws.getPrevious() : null,
     });
     if (Hist && typeof Hist.sync === 'function') Hist.sync({ canBet: state.canBet, round: state.round });
   }
 
   /* ---------- home data ---------- */
 
-  function miniSrc() {
-    if (!state.powerballBase) return '';
-    return state.powerballBase.replace(/\/?$/, '/') + '?view=powerballMiniView&openMini=1';
-  }
-
-  function ensureMiniFrame() {
-    var src = miniSrc();
-    if (!src) return;
-    var veil = $('veilFrame');
-    if (veil && veil.dataset.loaded !== '1') {
-      veil.src = src;
-      veil.dataset.loaded = '1';
-      scaleVeil();
-    }
-  }
-
-  function scaleVeil() {
-    var stage = $('betVeilStage');
-    var scale = $('betVeilScale');
-    if (!stage || !scale) return;
-    stage.style.width = '100%';
-    stage.style.height = '';
-    var host = document.querySelector('.m-screen--app');
-    var w = (host && host.clientWidth) || stage.clientWidth || window.innerWidth || MINI_W;
-    if (!(w > 20)) return;
-    var s = w / MINI_W;
-    scale.style.transform = 'scale(' + s + ')';
-    stage.style.height = Math.round(MINI_H * s) + 'px';
+  function fitLotteryAnim() {
+    var Anim = window.PBGM_LotteryAnim;
+    if (Anim && typeof Anim.fit === 'function') Anim.fit();
   }
 
   var PATTERN_ROWS = 6;
@@ -456,7 +429,6 @@
         $('serverDateDay').textContent = rawTime.slice(0, 10) || '——————';
         $('serverDateTime').textContent = rawTime.length >= 16 ? rawTime.slice(11, 16) : '--:--';
       }
-      ensureMiniFrame();
       syncBetBoard();
 
       var crossedZero = prevRemain > 0 && state.remainSeconds === 0;
@@ -747,8 +719,7 @@
         });
       });
       Bet.onDraw(function () {
-        ensureMiniFrame();
-        scaleVeil();
+        fitLotteryAnim();
       });
     }
 
@@ -791,13 +762,25 @@
 
     Nav.bind();
     Nav.onPage(function (page) {
+      var Anim = window.PBGM_LotteryAnim;
+      if (page === 'manual') {
+        showPage('manual');
+        if (Anim && typeof Anim.debugRun === 'function') {
+          var latest = (Draws && typeof Draws.getLatest === 'function') ? Draws.getLatest() : null;
+          Anim.debugRun(latest);
+        }
+        return;
+      }
+      if (Anim && typeof Anim.isDebug === 'function' && Anim.isDebug() && typeof Anim.closeDebug === 'function') {
+        Anim.closeDebug(true);
+      }
       showPage(page);
       if (page !== 'betsLive' && Mgmt && typeof Mgmt.stopLive === 'function') {
         Mgmt.stopLive();
       }
       if (page === 'bet') {
         syncBetBoard();
-        scaleVeil();
+        fitLotteryAnim();
       }
       if (page === 'pattern') layoutPatterns();
       if (page === 'hist' && Hist) {
@@ -812,12 +795,12 @@
     Nav.onLogout(doLogout);
 
     window.addEventListener('resize', function () {
-      scaleVeil();
+      fitLotteryAnim();
       layoutPatterns();
       if (tickerLine) paintTicker(tickerLine);
     });
     window.addEventListener('orientationchange', function () {
-      setTimeout(scaleVeil, 120);
+      setTimeout(fitLotteryAnim, 120);
     });
 
     setPwdVisible(false);
