@@ -173,8 +173,8 @@
     }
     var appMain = $('appMain');
     if (appMain) {
-      var betsLight = name === 'betsAll' || name === 'hist';
-      var detailBg = !betsLight && (name === 'mgmt' || name === 'charge' || name === 'exchange'
+      var betsLight = name === 'betsAll' || name === 'hist' || name === 'mgmt';
+      var detailBg = !betsLight && (name === 'charge' || name === 'exchange'
         || name === 'point' || name === 'betsLive' || name === 'wins'
         || name === 'inquiry' || name === 'notice');
       appMain.classList.toggle('m-app-main--detail', detailBg);
