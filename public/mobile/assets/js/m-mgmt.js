@@ -574,21 +574,43 @@ var html = ''
     var pt = Number(state.member && state.member.point) || 0;
     var html = ''
       + '<div class="m-charge m-point-page-inner">'
-      + '<p class="m-point-have">' + esc(I18N().t('mgmtPointHave')) + ' <strong id="mPointHave">' + esc(fmtPoint(pt)) + '</strong></p>'
-      + '<div class="m-charge-row m-point-amount-row">'
-      + '<label>' + esc(I18N().t('mgmtPointAsk')) + '</label>'
-      + '<div class="m-point-amount-wrap">'
-      + '<input type="text" id="mPointAmount" class="m-charge-input" value="" inputmode="decimal" autocomplete="off" />'
-      + '<button type="button" class="m-point-full" id="mPointFull">' + esc(I18N().t('mgmtPointFull')) + '</button>'
-      + '</div></div>'
-      + '<div class="m-charge-actions">'
-      + '<button type="button" class="m-mgmt-btn m-mgmt-btn--ok" id="mPointSubmit">' + esc(I18N().t('mgmtPointSubmit')) + '</button>'
-      + '<button type="button" class="m-mgmt-btn m-mgmt-btn--danger" id="mPointCancel">' + esc(I18N().t('mgmtCancel')) + '</button>'
+      // 1. 보유 적립포인트 표시
+      + '<div class="m-point-have m-bets-roll">'
+      +   '<img src="assets/icons/coin.svg" class="m-point-have-icon" width="20" height="20" alt="" aria-hidden="true" />'
+      +   '<span class="m-bets-roll-k">' + esc(I18N().t('mgmtPointHave')) + '</span> '
+      +   '<span class="m-bets-roll-v" id="mPointHave">' + esc(fmtPoint(pt)) + '</span>'
       + '</div>'
-      + '<div class="m-charge-table-wrap"><table class="m-charge-table"><thead><tr>'
-      + '<th>' + esc(I18N().t('mgmtPointColAmt')) + '</th>'
-      + '<th>' + esc(I18N().t('mgmtPointColProc')) + '</th>'
-      + '</tr></thead><tbody id="mPointHistBody">';
+      // 2. 신청포인트 공용 캡슐 + 일반 파랑 '전액' 버튼
+      + '<div class="m-point-input-row">'
+      +   '<div class="m-charge-row m-capsule m-charge-capsule m-point-capsule">'
+      +     '<label class="m-mgmt-label" for="mPointAmount">' + esc(I18N().t('mgmtPointAsk')) + '</label>'
+      +     '<input type="text" id="mPointAmount" class="m-charge-input" value="" inputmode="decimal" autocomplete="off" />'
+      +   '</div>'
+      +   '<button type="button" class="m-charge-account m-point-full-btn" id="mPointFull">' + esc(I18N().t('mgmtPointFull')) + '</button>'
+      + '</div>'
+      // 3. 신청완료 / 취소 버튼
+      + '<div class="m-charge-actions">'
+      +   '<button type="button" class="m-mgmt-btn m-mgmt-btn--ok" id="mPointSubmit">' + esc(I18N().t('mgmtPointSubmit')) + '</button>'
+      +   '<button type="button" class="m-mgmt-btn m-mgmt-btn--danger" id="mPointCancel">' + esc(I18N().t('mgmtCancel')) + '</button>'
+      + '</div>'
+      // 4. 전환내역 섹션 카드 + 공용 테이블
+      + '<div class="m-section-card m-charge-hist-card m-point-hist-card">'
+      +   '<div class="m-section-card__header">'
+      +     '<div class="m-section-card__badge">'
+      +       '<span class="m-section-card__icon" aria-hidden="true">'
+      +         '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">'
+      +           '<path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 14H7v-2h10v2zm0-4H7v-2h10v2zm0-4H7V7h10v2z"/>'
+      +         '</svg>'
+      +       '</span>'
+      +       '<span>' + esc(I18N().t('mgmtChargeHist')) + '</span>'
+      +     '</div>'
+      +   '</div>'
+      +   '<div class="m-section-card__body">'
+      +     '<div class="m-table-wrap m-charge-table-wrap"><table class="m-table m-charge-table"><thead><tr>'
+      +     '<th>' + esc(I18N().t('mgmtPointColAmt')) + '</th>'
+      +     '<th>' + esc(I18N().t('mgmtPointColProc')) + '</th>'
+      +     '</tr></thead><tbody id="mPointHistBody">';
+
     if (!rows || !rows.length) {
       html += '<tr><td colspan="2" class="m-charge-empty">' + esc(I18N().t('mgmtHistEmpty')) + '</td></tr>';
     } else {
@@ -596,13 +618,14 @@ var html = ''
         var r = rows[i] || {};
         html += '<tr>'
           + '<td>' + esc((Number(r.amount) || 0).toLocaleString()) + '</td>'
-          + '<td>' + esc(r.processed_at || '-') + '</td>'
+          + '<td class="m-td-dt">' + formatDateTwoLines(r.processed_at) + '</td>'
           + '</tr>';
       }
     }
-    html += '</tbody></table></div></div>';
+    html += '</tbody></table></div></div></div></div>';
     return html;
   }
+
 
   // Points are DECIMAL(14,2) on the server; compare/convert in integer cents to avoid float drift.
   function toCents(n) {
@@ -1451,9 +1474,11 @@ var html = ''
   function loadWins() {
     var body = $('winsPageBody');
     if (!body) return;
+    stopBetsCellMarquees(body);
     body.innerHTML = '<p class="m-mgmt-loading">' + esc(I18N().t('mgmtLoading')) + '</p>';
     if (typeof hooks.api !== 'function') {
-      body.innerHTML = renderBetsLiveTable([]);
+      body.innerHTML = renderBetsLiveTable([], { compact: true, resultIcons: true });
+      startBetsCellMarquees(body);
       return;
     }
     var seq = (state.winsSeq || 0) + 1;
@@ -1465,7 +1490,12 @@ var html = ''
         body.innerHTML = '<p class="m-mgmt-empty">' + esc(I18N().t('mgmtLoadFail')) + '</p>';
         return;
       }
-      body.innerHTML = renderBetsLiveTable(Array.isArray(json.data) ? json.data : []);
+      stopBetsCellMarquees(body);
+      body.innerHTML = renderBetsLiveTable(Array.isArray(json.data) ? json.data : [], {
+        compact: true,
+        resultIcons: true,
+      });
+      startBetsCellMarquees(body);
     }, function () {
       if (state.panel !== 'wins' || state.winsSeq !== seq) return;
       body.innerHTML = '<p class="m-mgmt-empty">' + esc(I18N().t('mgmtLoadFail')) + '</p>';
@@ -1495,7 +1525,8 @@ var html = ''
   function renderInquiryTable(rows) {
     var t = function (k) { return esc(I18N().t(k)); };
     var html = ''
-      + '<div class="m-charge-table-wrap m-inquiry-table-wrap"><table class="m-charge-table m-inquiry-table"><thead><tr>'
+      + '<div class="m-table-wrap m-charge-table-wrap m-inquiry-table-wrap">'
+      + '<table class="m-table m-charge-table m-inquiry-table"><thead><tr>'
       + '<th>' + t('mgmtMemoColFrom') + '</th>'
       + '<th>' + t('mgmtMemoColDate') + '</th>'
       + '<th>' + t('mgmtMemoColTitle') + '</th>'
@@ -1510,8 +1541,8 @@ var html = ''
         var id = parseInt(r.id, 10) || 0;
         html += '<tr' + (r.read ? '' : ' class="m-inquiry-unread"') + '>'
           + '<td>' + esc(r.from || '-') + '</td>'
-          + '<td class="m-inquiry-date">' + esc(r.created_at || '-') + '</td>'
-          + '<td>' + esc(r.title || '-') + '</td>'
+          + '<td class="m-td-dt m-inquiry-date">' + formatDateTwoLines(r.created_at) + '</td>'
+          + '<td class="m-inquiry-title">' + esc(r.title || '-') + '</td>'
           + '<td class="m-inquiry-body">' + esc(r.content || '-') + '</td>'
           + '<td><button type="button" class="m-inquiry-del" data-memo-id="' + id + '" aria-label="' + t('mgmtCancel') + '">' + trashIconHtml() + '</button></td>'
           + '</tr>';
@@ -1594,7 +1625,8 @@ var html = ''
   function renderNoticeTable(rows) {
     var t = function (k) { return esc(I18N().t(k)); };
     var html = ''
-      + '<div class="m-charge-table-wrap m-notice-table-wrap"><table class="m-charge-table m-notice-table"><thead><tr>'
+      + '<div class="m-table-wrap m-charge-table-wrap m-notice-table-wrap">'
+      + '<table class="m-table m-charge-table m-notice-table"><thead><tr>'
       + '<th class="m-notice-no">' + t('mgmtNoticeColNo') + '</th>'
       + '<th>' + t('mgmtNoticeColTitle') + '</th>'
       + '<th class="m-notice-date">' + t('mgmtNoticeColDate') + '</th>'
