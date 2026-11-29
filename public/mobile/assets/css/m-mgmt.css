@@ -511,7 +511,7 @@
 }
 
 .m-mgmt-btn {
-  height: 42px;
+  height: 38px;
   border: 0;
   border-radius: 12px;
   font-family: inherit;
@@ -630,7 +630,7 @@
 .m-charge-page-title {
   margin: 0;
   text-align: center;
-  font-size: clamp(16px, 6.2vw, 28px);
+  font-size: clamp(16px, 7vw, 28px);
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.02em;
@@ -672,7 +672,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 255, 255, 0.18);
+  background: rgb(5 34 188 / 8%);
   color: #FFFFFF;
   font-size: 18px;
   font-weight: 800;
@@ -692,10 +692,11 @@
 .m-charge-page-back svg,
 .m-charge-page-close svg {
   display: block;
-  width: 18px;
-  height: 18px;
+  width: 22px;
+  height: 22px;
   flex: 0 0 auto;
   stroke: #FFFFFF;
+  stroke-width: 3.5px;
 }
 
 .m-charge-page-back:active,
@@ -728,10 +729,10 @@
 }
 
 .m-charge-row label {
-  font-size: 13px;
-  font-weight: 800;
+  font-size: 20px;
+  /*font-weight: 800;
   line-height: 1.2;
-  word-break: keep-all;
+  word-break: keep-all; */
   color: var(--m-label-color);
   text-shadow: var(--m-text-outline);
 }
@@ -746,7 +747,7 @@
   background: #fff;
   color: #111;
   padding: 0 10px;
-  font-size: 14px;
+  font-size: 23px;
   font-weight: 700;
   font-family: inherit;
 }
@@ -762,7 +763,7 @@
   border: 0;
   border-radius: 10px;
   font-family: inherit;
-  font-size: 12px;
+  font-size: 5.2vw;
   font-weight: 800;
   color: #2a1700;
   cursor: pointer;
@@ -776,12 +777,12 @@
 
 .m-charge-actions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 1fr 1.4fr;
   gap: 8px;
 }
 
 .m-charge-account {
-  height: 44px;
+  /* height: 44px; */
   border: 0;
   border-radius: 12px;
   font-family: inherit;
@@ -815,7 +816,7 @@
 .m-charge-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 11px;
+  font-size: calc(var(--bets-th-h) * 0.55);
 }
 
 .m-charge-table th,
@@ -850,17 +851,18 @@
   padding: 2px 8px;
   border-radius: 999px;
   font-weight: 800;
-  font-size: 10px;
+  font-size: calc(var(--m-table-td-h, 34px) * 0.60); /* 행 높이의 50% (변수가 없을 땐 기본 34px의 50%인 17px 적용) */
+  line-height: 1.2;
 }
 
 .m-charge-badge.is-wait {
-  background: rgba(159, 214, 255, 0.2);
-  color: #9fd6ff;
+  background: rgba(97, 163, 213, 0.2);
+  color: #3058e2;
 }
 
 .m-charge-badge.is-win {
-  background: rgba(93, 255, 138, 0.2);
-  color: #5dff8a;
+  background: rgba(91, 209, 125, 0.2);
+  color: #16dd4e;
 }
 
 .m-charge-badge.is-cancel {
@@ -1146,6 +1148,108 @@ button.m-bets-res--cancel:disabled {
   color: #1a2744;
 }
 
+/* =========================================================
+   1. 공용 테이블 래퍼 (.m-table-wrap)
+   ========================================================= */
+.m-table-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  width: 100%;
+  box-sizing: border-box;
+  overflow: auto;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(47, 127, 224, 0.45);
+  border-radius: 12px;
+}
+
+/* =========================================================
+   2. 공용 테이블 본체 (.m-table 및 래퍼 직계 table)
+   ========================================================= */
+.m-table-wrap > table,
+.m-table {
+  /* ▼ 기본 헤더/바디 높이 및 비율 변수 (다른 페이지와 동일한 공식) */
+  --m-table-th-h: 27px;
+  --m-table-td-h: 26px;
+  --m-table-font-ratio: 0.55;
+
+  --m-table-th-size: calc(var(--m-table-th-h) * var(--m-table-font-ratio));
+  --m-table-td-size: calc(var(--m-table-td-h) * var(--m-table-font-ratio));
+
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+  font-size: var(--m-table-td-size);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: #10243f;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 공용 테이블 다국어 서체 정의 (한국어 / 영어 / 중국어 간체) */
+.m-table-wrap > table:lang(ko),
+.m-table:lang(ko) {
+  font-family: 'Pretendard', 'Inter', 'Noto Sans SC', 'Noto Sans TC', sans-serif;
+}
+
+.m-table-wrap > table:lang(en),
+.m-table:lang(en) {
+  font-family: 'Inter', 'Pretendard', 'Noto Sans SC', 'Noto Sans TC', sans-serif;
+}
+
+.m-table-wrap > table:lang(zh-CN),
+.m-table-wrap > table:lang(zh),
+.m-table:lang(zh-CN),
+.m-table:lang(zh) {
+  font-family: 'Noto Sans SC', 'Inter', 'Pretendard', 'Noto Sans TC', sans-serif;
+}
+
+/* 공용 테이블 헤더 (th) - 높이와 폰트 크기 연동 */
+.m-table-wrap > table thead th,
+.m-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: var(--m-table-th-h);
+  box-sizing: border-box;
+  padding: 0 4px;
+  background: linear-gradient(180deg, #1E6FD9 0%, #0D4FA3 100%);
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: var(--m-table-th-size); /* calc(높이 * 0.55) 자동 적용 */
+  font-weight: 700;
+  white-space: nowrap;
+  border-bottom: 1px solid #0A3871;
+}
+
+/* 공용 테이블 본문 셀 (td) - 높이와 폰트 크기 연동 */
+.m-table-wrap > table tbody td,
+.m-table tbody td {
+  height: var(--m-table-td-h);
+  box-sizing: border-box;
+  padding: 0 4px;
+  color: #10243f;
+  font-family: inherit;
+  font-size: var(--m-table-td-size); /* calc(높이 * 0.55) 자동 적용 */
+  font-weight: 600;
+  border-bottom: 1px solid rgba(47, 127, 224, 0.18);
+  white-space: nowrap;
+}
+
+/* 짝수 행 은은한 배경 구분 */
+.m-table-wrap > table tbody tr:nth-child(even),
+.m-table tbody tr:nth-child(even) {
+  background: rgba(235, 245, 255, 0.55);
+}
+
+
+/* =========================================================
+   2. 페이지별 세부 스타일
+   ========================================================= */
+
+/* [페이지 A] 내역 페이지 (#pageHist) - 좌우 테두리 없는 풀폭 */
 #pageHist .m-charge-page-b {
   flex: 1 1 auto;
   min-height: 0;
@@ -1154,11 +1258,7 @@ button.m-bets-res--cancel:disabled {
   padding: 0;
 }
 
-#pageHist .m-bets-table-wrap {
-  flex: 1 1 auto;
-  min-height: 0;
-  max-height: none;
-  width: 100%;
+#pageHist .m-table-wrap {
   border-radius: 0;
   border-left: 0;
   border-right: 0;
@@ -1168,6 +1268,33 @@ button.m-bets-res--cancel:disabled {
   width: calc(var(--bets-th-h) * 0.78);
   height: calc(var(--bets-th-h) * 0.78);
   font-size: calc(var(--bets-th-h) * 0.42);
+}
+/* 날짜/시간 2줄 표시 스타일 */
+.m-td-dt {
+  line-height: 1.15;
+  padding-top: 5px !important;
+  padding-bottom: 5px !important;
+}
+
+.m-dt-date {
+  display: block;
+  font-size: 0.92em;
+  font-weight: 700;
+  color: #10243f;
+}
+
+.m-dt-time {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.85em;
+  font-weight: 500;
+  color: #4a658a;
+}
+
+/* 2줄 데이터가 들어가도 행 높이가 답답하지 않도록 자동 확장 */
+#pageCharge .m-charge-hist-card .m-table-wrap > table tbody td {
+  height: auto;
+  min-height: 38px;
 }
 
 #pageHist .m-mgmt-loading,
@@ -1702,7 +1829,7 @@ button.m-bets-res--cancel:disabled {
   .m-mgmt-k,
   .m-mgmt-v { font-size: 20px; min-height: 32px; }
   .m-charge-presets { grid-template-columns: repeat(4, 1fr); }
-  .m-charge-row { grid-template-columns: 68px minmax(0, 1fr); }
+  .m-charge-row { grid-template-columns: 0.5fr 1fr; }
 }
 
 @font-face {
@@ -1826,6 +1953,25 @@ button.m-bets-res--cancel:disabled {
   font-variant-numeric: tabular-nums;
 }
 
+/*
+ * Shared capsule chrome (visual only).
+ * Size/layout: pair with page modifiers, e.g.
+ *   <label class="m-capsule m-bets-capsule m-bets-capsule--round">…</label>
+ *   .m-bets-capsule { height: 40px; padding: 4px 4px 4px 6px; gap: 4px; }
+ * Other page example:
+ *   <div class="m-capsule my-filter-pill">…</div>
+ *   .my-filter-pill { height: 32px; padding: 2px 10px; gap: 6px; min-width: 120px; }
+ */
+.m-capsule {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  border-radius: 12px;
+  border: 1.5px solid #6BB5FF;
+  background: linear-gradient(180deg, #0A3871 0%, #051D40 100%);
+  box-shadow: 0 2px 4px rgba(0, 85, 179, 0.25);
+}
+
 #betsAllFilter.m-bets-capsules {
   display: flex;
   align-items: center;
@@ -1834,18 +1980,12 @@ button.m-bets-res--cancel:disabled {
   margin: 0 0 10px;
 }
 
+/* Bet-history filter: size + flex share (chrome from .m-capsule) */
 #betsAllFilter .m-bets-capsule {
-  display: flex;
-  align-items: center;
   gap: 4px;
   min-width: 0;
   height: 40px;
-  box-sizing: border-box;
   padding: 4px 4px 4px 6px;
-  border-radius: 12px;
-  border: 1.5px solid #6BB5FF;
-  background: linear-gradient(180deg, #0A3871 0%, #051D40 100%);
-  box-shadow: 0 2px 4px rgba(0, 85, 179, 0.25);
 }
 
 #betsAllFilter .m-bets-capsule--round {
@@ -1854,6 +1994,150 @@ button.m-bets-res--cancel:disabled {
 
 #betsAllFilter .m-bets-capsule--date {
   flex: 1.25 1 0;
+}
+
+/* Charge page rows: same size/layout/input/label as #betsAllFilter .m-bets-capsule */
+/* 1. 캡슐 컨테이너: 내용물(라벨 + 입력칸) 길이에 맞춰 가로 크기가 함께 변함 */
+#pageCharge .m-charge-row.m-charge-capsule,
+#pageExchange .m-charge-row.m-charge-capsule {
+  display: inline-flex;     /* flex 대신 inline-flex를 쓰거나 width: fit-content 사용 */
+  align-items: center;
+  gap: 10px;
+  width: fit-content;       /* 100% 대신 내용물 크기만큼만 차지하도록 변경 */
+  min-width: 220px;         /* 캡슐 전체의 최소 너비 (원하는 크기로 조절) */
+  max-width: 100%;          /* 부모 영역을 뚫고 나가지 않도록 최대치 제한 */
+  height: 40px;
+  padding: 4px 6px;         /* 좌우 여백 균형 맞춤 */
+  box-sizing: border-box;
+  grid-template-columns: unset;
+}
+
+/* 2. 캡슐 내부 입력칸: 글자 수에 따라 자동으로 늘어남 */
+#pageCharge .m-charge-capsule .m-charge-input,
+#pageExchange .m-charge-capsule .m-charge-input {
+  flex: 1 1 auto;           /* 캡슐이 min-width일 때 남은 공간을 채움 */
+  width: auto;              /* width: 100% 해제 */
+  field-sizing: content;    /* 입력된 글자 수에 맞춰 너비 자동 확장 */
+  min-width: 50px;          /* 입력칸 자체의 최소 너비 */
+  max-width: 100%;
+  
+  height: 28px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: #10243f;
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 28px;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color-scheme: light;
+}
+
+#pageCharge .m-charge-capsule .m-mgmt-label,
+#pageExchange .m-charge-capsule .m-mgmt-label {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  margin: 0;
+  color: #FFFFFF;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  word-break: normal;
+  text-shadow: none;
+}
+
+#pageCharge .m-charge-capsule .m-charge-input:focus,
+#pageExchange .m-charge-capsule .m-charge-input:focus {
+  outline: none;
+}
+/* =========================================
+   1. 공용 섹션 카드 스타일 (어디서든 재사용)
+   ========================================= */
+.m-section-card {
+  position: relative;
+  margin-top: 12px;
+  border-radius: 14px;
+  border: 1.5px solid #4A90E2;
+  background: #FFFFFF;
+  box-shadow: 0 3px 8px rgba(10, 56, 113, 0.15);
+  overflow: hidden;
+}
+
+.m-section-card__header {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  background: linear-gradient(180deg, #B8E0FF 0%, #8AC6FA 100%);
+  border-bottom: 1px solid #75B5F0;
+}
+
+.m-section-card__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  padding: 0 22px 0 14px;
+  border-radius: 0 999px 999px 0;
+  background: linear-gradient(180deg, #1E6FD9 0%, #0A3B82 55%, #052252 100%);
+  box-shadow: 2px 0 6px rgba(0, 20, 60, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.m-section-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  color: #FFD23F;
+  flex-shrink: 0;
+}
+
+.m-section-card__body {
+  padding: 12px;
+  background: #FFFFFF;
+}
+
+/* [페이지 C] 충전 페이지 신청내역 (#pageCharge) - 섹션 카드 내부에 여백 없이 꽉 참 */
+#pageCharge .m-charge-hist-card,
+#pageExchange .m-charge-hist-card {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+}
+
+#pageCharge .m-charge-hist-card .m-section-card__body,
+#pageExchange .m-charge-hist-card .m-section-card__body {
+  padding: 0;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+#pageCharge .m-charge-hist-card .m-table-wrap,
+#pageExchange .m-charge-hist-card .m-table-wrap {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+#pageCharge .m-charge-hist-card .m-table-wrap tbody tr:last-child td,
+#pageExchange .m-charge-hist-card .m-table-wrap tbody tr:last-child td {
+  border-bottom: 0;
 }
 
 #betsAllFilter:lang(ko) {
@@ -2028,13 +2312,11 @@ button.m-bets-res--cancel:disabled {
   flex-direction: column;
 }
 
-#pageBetsAll .m-bets-table-wrap {
-  flex: 1 1 auto;
-  min-height: 0;
-  max-height: none;
-  background: rgba(255, 255, 255, 0.82);
-  border: 1px solid rgba(47, 127, 224, 0.45);
+/* [페이지 B] 전체 베팅내역 (#pageBetsAll) - 공용 스타일 그대로 상속 */
+#pageBetsAll .m-table-wrap {
+  /* 추가 오버라이드 불필요 */
 }
+
 
 /* Betting table: one face per language, so Hangul / Han / Latin don't fall back to a system gothic. */
 #pageBetsAll .m-bets-table--all:lang(ko) {

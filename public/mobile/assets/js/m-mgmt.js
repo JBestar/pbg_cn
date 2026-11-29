@@ -150,34 +150,47 @@
   }
 
   function renderChargeForm(rows) {
-    var uid = (state.member && (state.member.uid || state.member.name)) || '-';
-    var html = ''
-      + '<div class="m-charge">'
-      + '<div class="m-charge-row">'
-      + '<label>' + esc(I18N().t('mgmtChargeAmount')) + '</label>'
-      + '<input type="text" id="mChargeAmount" class="m-charge-input" value="0" inputmode="numeric" readonly />'
-      + '</div>'
-      + '<div class="m-charge-presets" id="mChargePresets">'
-      + [10, 30, 50, 100, 500, 1000, 5000, 10000].map(function (n) {
-        return '<button type="button" class="m-charge-preset" data-charge-amt="' + n + '">' + n + 'u</button>';
-      }).join('')
-      + '</div>'
-      + '<div class="m-charge-row">'
-      + '<label>' + esc(I18N().t('mgmtChargeId')) + '</label>'
-      + '<input type="text" class="m-charge-input" value="' + esc(uid) + '" readonly />'
-      + '</div>'
-      + '<div class="m-charge-actions">'
-      + '<button type="button" class="m-mgmt-btn m-mgmt-btn--ok" id="mChargeSubmit">' + esc(I18N().t('mgmtCharge')) + '</button>'
-      + '<button type="button" class="m-mgmt-btn m-mgmt-btn--danger" id="mChargeCancel">' + esc(I18N().t('mgmtCancel')) + '</button>'
-      + '</div>'
-      + '<button type="button" class="m-charge-account" id="mChargeAccount">' + esc(I18N().t('mgmtChargeAccount')) + '</button>'
-      + '<h4 class="m-charge-hist-title">' + esc(I18N().t('mgmtChargeHist')) + '</h4>'
-      + '<div class="m-charge-table-wrap"><table class="m-charge-table"><thead><tr>'
-      + '<th>' + esc(I18N().t('mgmtChargeColAmount')) + '</th>'
-      + '<th>' + esc(I18N().t('mgmtChargeColState')) + '</th>'
-      + '<th>' + esc(I18N().t('mgmtChargeColReq')) + '</th>'
-      + '<th>' + esc(I18N().t('mgmtChargeColProc')) + '</th>'
-      + '</tr></thead><tbody id="mChargeHistBody">';
+var uid = (state.member && (state.member.uid || state.member.name)) || '-';
+var html = ''
+  + '<div class="m-charge">'
+  + '<div class="m-charge-row m-capsule m-charge-capsule">'
+  + '<label class="m-mgmt-label">' + esc(I18N().t('mgmtChargeAmount')) + '</label>'
+  + '<input type="text" id="mChargeAmount" class="m-charge-input" value="0" inputmode="numeric" readonly />'
+  + '</div>'
+  + '<div class="m-charge-presets" id="mChargePresets">'
+  + [10, 30, 50, 100, 500, 1000, 5000, 10000].map(function (n) {
+    return '<button type="button" class="m-charge-preset" data-charge-amt="' + n + '">' + n + 'u</button>';
+  }).join('')
+  + '</div>'
+  + '<div class="m-charge-row m-capsule m-charge-capsule">'
+  + '<label class="m-mgmt-label">' + esc(I18N().t('mgmtChargeId')) + '</label>'
+  + '<input type="text" class="m-charge-input" value="' + esc(uid) + '" readonly />'
+  + '</div>'
+  + '<div class="m-charge-actions">'
+  + '<button type="button" class="m-mgmt-btn m-mgmt-btn--ok" id="mChargeSubmit">' + esc(I18N().t('mgmtCharge')) + '</button>'
+  + '<button type="button" class="m-mgmt-btn m-mgmt-btn--danger" id="mChargeCancel">' + esc(I18N().t('mgmtCancel')) + '</button>'
+  + '<button type="button" class="m-mgmt-btn m-charge-account" id="mChargeAccount">' + esc(I18N().t('mgmtChargeAccount')) + '</button>'
+  + '</div>'
+  // ▼ 여기부터 신청내역 카드 구조로 변경
+  + '<div class="m-section-card m-charge-hist-card">'
+  +   '<div class="m-section-card__header">'
+  +     '<div class="m-section-card__badge">'
+  +       '<span class="m-section-card__icon" aria-hidden="true">'
+  +         '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">'
+  +           '<path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 14H7v-2h10v2zm0-4H7v-2h10v2zm0-4H7V7h10v2z"/>'
+  +         '</svg>'
+  +       '</span>'
+  +       '<span>' + esc(I18N().t('mgmtChargeHist')) + '</span>'
+  +     '</div>'
+  +   '</div>'
+  +   '<div class="m-section-card__body">'
+  +     '<div class="m-table-wrap m-charge-table-wrap"><table class="m-charge-table"><thead><tr>'
+  +     '<th>' + esc(I18N().t('mgmtChargeColAmount')) + '</th>'
+  +     '<th>' + esc(I18N().t('mgmtChargeColState')) + '</th>'
+  +     '<th>' + esc(I18N().t('mgmtChargeColReq')) + '</th>'
+  +     '<th>' + esc(I18N().t('mgmtChargeColProc')) + '</th>'
+  +     '</tr></thead><tbody id="mChargeHistBody">';
+
     if (!rows || !rows.length) {
       html += '<tr><td colspan="4" class="m-charge-empty">' + esc(I18N().t('mgmtHistEmpty')) + '</td></tr>';
     } else {
@@ -222,6 +235,16 @@
     }
   }
 
+  function formatDateTwoLines(dtStr) {
+    if (!dtStr || dtStr === '-') return '-';
+    var parts = String(dtStr).trim().split(/\s+/);
+    if (parts.length >= 2) {
+      return '<span class="m-dt-date">' + esc(parts[0]) + '</span>'
+          + '<span class="m-dt-time">' + esc(parts[1]) + '</span>';
+    }
+    return esc(dtStr);
+  }
+
   function fillChargeHistory(rows) {
     var tbody = $('mChargeHistBody');
     if (!tbody) return;
@@ -235,8 +258,8 @@
       html += '<tr>'
         + '<td>' + esc((Number(r.amount) || 0).toLocaleString()) + '</td>'
         + '<td><span class="m-charge-badge ' + chargeStateCls(r.state) + '">' + esc(chargeStateLabel(r.state)) + '</span></td>'
-        + '<td>' + esc(r.requested_at || '-') + '</td>'
-        + '<td>' + esc(r.processed_at || '-') + '</td>'
+        + '<td class="m-td-dt">' + formatDateTwoLines(r.requested_at) + '</td>'
+        + '<td class="m-td-dt">' + formatDateTwoLines(r.processed_at) + '</td>'
         + '</tr>';
     }
     tbody.innerHTML = html;
@@ -285,30 +308,47 @@
     var uid = (state.member && (state.member.uid || state.member.name)) || '-';
     var html = ''
       + '<div class="m-charge">'
-      + '<div class="m-charge-row">'
-      + '<label>' + esc(I18N().t('mgmtExchangeAmount')) + '</label>'
+      // 1. 환전금액 캡슐
+      + '<div class="m-charge-row m-capsule m-charge-capsule">'
+      + '<label class="m-mgmt-label">' + esc(I18N().t('mgmtExchangeAmount')) + '</label>'
       + '<input type="text" id="mExchangeAmount" class="m-charge-input" value="0" inputmode="numeric" readonly />'
       + '</div>'
+      // 2. 금액 프리셋 버튼
       + '<div class="m-charge-presets" id="mExchangePresets">'
       + [10, 30, 50, 100, 500, 1000, 5000, 10000].map(function (n) {
         return '<button type="button" class="m-charge-preset" data-exchange-amt="' + n + '">' + n + 'u</button>';
       }).join('')
       + '</div>'
-      + '<div class="m-charge-row">'
-      + '<label>' + esc(I18N().t('mgmtExchangeId')) + '</label>'
+      // 3. 환전 ID 캡슐 (누락되었던 m-mgmt-label 클래스 추가)
+      + '<div class="m-charge-row m-capsule m-charge-capsule">'
+      + '<label class="m-mgmt-label">' + esc(I18N().t('mgmtExchangeId')) + '</label>'
       + '<input type="text" class="m-charge-input" value="' + esc(uid) + '" readonly />'
       + '</div>'
+      // 4. 액션 버튼 (2열 클래스 m-charge-actions--2col 추가)
       + '<div class="m-charge-actions">'
       + '<button type="button" class="m-mgmt-btn m-mgmt-btn--ok" id="mExchangeSubmit">' + esc(I18N().t('mgmtExchangeDo')) + '</button>'
       + '<button type="button" class="m-mgmt-btn m-mgmt-btn--danger" id="mExchangeCancel">' + esc(I18N().t('mgmtCancel')) + '</button>'
       + '</div>'
-      + '<h4 class="m-charge-hist-title">' + esc(I18N().t('mgmtExchangeHist')) + '</h4>'
-      + '<div class="m-charge-table-wrap"><table class="m-charge-table"><thead><tr>'
-      + '<th>' + esc(I18N().t('mgmtExchangeColAmount')) + '</th>'
-      + '<th>' + esc(I18N().t('mgmtExchangeColState')) + '</th>'
-      + '<th>' + esc(I18N().t('mgmtExchangeColReq')) + '</th>'
-      + '<th>' + esc(I18N().t('mgmtExchangeColProc')) + '</th>'
-      + '</tr></thead><tbody id="mExchangeHistBody">';
+      // 5. 신청내역 섹션 카드 (충전 페이지와 동일한 구조)
+      + '<div class="m-section-card m-charge-hist-card">'
+      +   '<div class="m-section-card__header">'
+      +     '<div class="m-section-card__badge">'
+      +       '<span class="m-section-card__icon" aria-hidden="true">'
+      +         '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">'
+      +           '<path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 14H7v-2h10v2zm0-4H7v-2h10v2zm0-4H7V7h10v2z"/>'
+      +         '</svg>'
+      +       '</span>'
+      +       '<span>' + esc(I18N().t('mgmtExchangeHist')) + '</span>'
+      +     '</div>'
+      +   '</div>'
+      +   '<div class="m-section-card__body">'
+      +     '<div class="m-table-wrap m-charge-table-wrap"><table class="m-charge-table"><thead><tr>'
+      +     '<th>' + esc(I18N().t('mgmtExchangeColAmount')) + '</th>'
+      +     '<th>' + esc(I18N().t('mgmtExchangeColState')) + '</th>'
+      +     '<th>' + esc(I18N().t('mgmtExchangeColReq')) + '</th>'
+      +     '<th>' + esc(I18N().t('mgmtExchangeColProc')) + '</th>'
+      +     '</tr></thead><tbody id="mExchangeHistBody">';
+
     if (!rows || !rows.length) {
       html += '<tr><td colspan="4" class="m-charge-empty">' + esc(I18N().t('mgmtHistEmpty')) + '</td></tr>';
     } else {
@@ -317,14 +357,15 @@
         html += '<tr>'
           + '<td>' + esc((Number(r.amount) || 0).toLocaleString()) + '</td>'
           + '<td><span class="m-charge-badge ' + chargeStateCls(r.state) + '">' + esc(chargeStateLabel(r.state)) + '</span></td>'
-          + '<td>' + esc(r.requested_at || '-') + '</td>'
-          + '<td>' + esc(r.processed_at || '-') + '</td>'
+          + '<td class="m-td-dt">' + formatDateTwoLines(r.requested_at) + '</td>'
+          + '<td class="m-td-dt">' + formatDateTwoLines(r.processed_at) + '</td>'
           + '</tr>';
       }
     }
-    html += '</tbody></table></div></div>';
+    html += '</tbody></table></div></div></div></div>';
     return html;
   }
+
 
   function bindExchangeUi() {
     var amount = 0;
@@ -362,12 +403,13 @@
       html += '<tr>'
         + '<td>' + esc((Number(r.amount) || 0).toLocaleString()) + '</td>'
         + '<td><span class="m-charge-badge ' + chargeStateCls(r.state) + '">' + esc(chargeStateLabel(r.state)) + '</span></td>'
-        + '<td>' + esc(r.requested_at || '-') + '</td>'
-        + '<td>' + esc(r.processed_at || '-') + '</td>'
+        + '<td class="m-td-dt">' + formatDateTwoLines(r.requested_at) + '</td>'
+        + '<td class="m-td-dt">' + formatDateTwoLines(r.processed_at) + '</td>'
         + '</tr>';
     }
     tbody.innerHTML = html;
   }
+
 
   function openExchange() {
     var mgmtPanel = $('mgmtPanel');
