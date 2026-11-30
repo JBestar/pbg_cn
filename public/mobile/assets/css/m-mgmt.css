@@ -2117,13 +2117,13 @@ button.m-bets-res--cancel:disabled {
     --mgmt-ico: clamp(52px, min(16vw, 22cqw), 64px);
   }
   .m-mgmt-label {
-    font-size: clamp(12px, 6.5vw, 25px);
+    font-size: clamp(12px, 4.5vw, 25px);
     white-space: nowrap;
   }
   .m-mgmt-avatar { width: 75px; height: 75px; } /* ~48 × 1.3 */
   .m-mgmt-avatar svg { width: 40px; height: 40px; }
   .m-mgmt-k,
-  .m-mgmt-v { font-size: clamp(12px, 6.5vw, 30px); min-height: 32px; }
+  .m-mgmt-v { font-size: clamp(12px, 5.5vw, 30px); min-height: 32px; }
   .m-charge-presets { grid-template-columns: repeat(4, 1fr); }
   .m-charge-row { grid-template-columns: 0.5fr 1fr; }
 }
