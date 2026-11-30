@@ -781,18 +781,24 @@
       var countRoom = Math.max(24, live.clientWidth * 0.42);
       countSize = shrinkFont(countWrap, countSize, countRoom);
       var roundEl = $('betLiveRound');
-      if (roundEl) {
-        var roundRoom = Math.max(24, live.clientWidth - countWrap.offsetWidth - 48);
-        /* Round number stays at original scale (match countdown), not 1.4×. */
-        shrinkFont(roundEl, countSize, roundRoom);
-      }
-      if (meta) {
-        var label = meta.querySelector('[data-i18n="betLiveRound"]') || meta.firstElementChild;
-        if (label && label !== roundEl) {
-          /* Label only: 1.4× the former countSize×0.55 size. */
-          var labelSize = Math.max(8, Math.floor(countSize * 0.55 * 1.4));
-          shrinkFont(label, labelSize, Math.max(24, live.clientWidth * 0.28));
+      var label = meta ? (meta.querySelector('[data-i18n="betLiveRound"]') || meta.firstElementChild) : null;
+      if (meta && roundEl && label && label !== roundEl) {
+        var availW = Math.max(24, live.clientWidth - countWrap.offsetWidth - 36);
+        meta.style.whiteSpace = 'nowrap';
+        meta.style.flexWrap = 'nowrap';
+        label.style.whiteSpace = 'nowrap';
+        roundEl.style.whiteSpace = 'nowrap';
+
+        var rSize = countSize;
+        while (rSize > 8) {
+          roundEl.style.fontSize = rSize + 'px';
+          label.style.fontSize = Math.max(8, Math.floor(rSize * 0.77)) + 'px';
+          if (meta.scrollWidth <= availW) break;
+          rSize -= 1;
         }
+      } else if (roundEl) {
+        var roundRoom = Math.max(24, live.clientWidth - countWrap.offsetWidth - 48);
+        shrinkFont(roundEl, countSize, roundRoom);
       }
     }
 
