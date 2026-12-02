@@ -57,6 +57,11 @@
   function modeLabel(mode) {
     var m = parseInt(mode, 10) || 0;
     var t = function (k) { return I18N().t(k); };
+    var zhCombo = I18N().zhComboText ? I18N().zhComboText(m) : null;
+    if (zhCombo) {
+      var lane = (m >= 5 && m <= 8) ? t('betPbLabel') : t('betSumLabel');
+      return lane + ' ' + zhCombo;
+    }
     var P = t('markP') || 'P';
     var B = t('markB') || 'B';
     var map = {
@@ -745,88 +750,38 @@ var html = ''
   function betResultMeta(st) {
     st = parseInt(st, 10) || 0;
     if (st === 1) return { cls: 'is-wait', key: 'mgmtStateWait' };
-    if (st === 2) return { cls: 'is-lose', key: 'mgmtBetMiss' };
-    if (st === 3) return { cls: 'is-win', key: 'mgmtBetHit' };
+    if (st === 2) return { cls: 'is-lose', key: 'mgmtStateLose' };
+    if (st === 3) return { cls: 'is-win', key: 'mgmtStateWin' };
     if (st === 4) return { cls: 'is-cancel', key: 'mgmtStateCancel' };
     return { cls: '', key: '' };
   }
 
-  /* Rooms 1-2 are powerball odd/even and small/big, rooms 3-4 the normal-ball ones; P = 单/小, B = 双/大 */
-  var ZH_PICK = {
-    1: [[1, 'P']], 2: [[1, 'B']], 3: [[2, 'P']], 4: [[2, 'B']],
-    9: [[3, 'P']], 10: [[3, 'B']], 11: [[4, 'P']], 12: [[4, 'B']],
-    5: [[1, 'P'], [2, 'P']], 6: [[1, 'B'], [2, 'P']], 7: [[1, 'P'], [2, 'B']], 8: [[1, 'B'], [2, 'B']],
-    13: [[3, 'P'], [4, 'P']], 14: [[3, 'B'], [4, 'P']], 15: [[3, 'P'], [4, 'B']], 16: [[3, 'B'], [4, 'B']],
-  };
-
-  function betsLiveZhModeHtml(m) {
-    var parts = ZH_PICK[m];
-    if (!parts) return '';
-    var lane = parts[0][0] <= 2 ? 'pb' : 'nb';
-    var txt = parts.map(function (p) {
-      var room = p[0];
-      var isP = p[1] === 'P';
-      var key = (room === 1 || room === 3)
-        ? (isP ? 'betOdd' : 'betEven')
-        : (isP ? 'betUnder' : 'betOver');
-      return I18N().t(key);
-    }).join('+');
-    return '<span class="m-bets-lane m-bets-lane--' + lane + '">' + esc(txt) + '</span>';
-  }
-
   function betsLiveModeHtml(mode) {
     var m = parseInt(mode, 10) || 0;
-    var t = function (k) { return I18N().t(k); };
-    /* Compact pick labels for one-line tables: 1P / 1B / 2P+2B (not 제1번방B). */
-    var P = t('markP') || 'P';
-    var B = t('markB') || 'B';
-    var pSpan = '<span class="m-bets-mark m-bets-mark--p">' + esc(P) + '</span>';
-    var bSpan = '<span class="m-bets-mark m-bets-mark--b">' + esc(B) + '</span>';
-    var combo = {
-      5: '1' + pSpan + '+2' + pSpan,
-      6: '1' + bSpan + '+2' + pSpan,
-      7: '1' + pSpan + '+2' + bSpan,
-      8: '1' + bSpan + '+2' + bSpan,
-      13: '3' + pSpan + '+4' + pSpan,
-      14: '3' + bSpan + '+4' + pSpan,
-      15: '3' + pSpan + '+4' + bSpan,
-      16: '3' + bSpan + '+4' + bSpan,
-    };
-    if (combo[m]) return combo[m];
-    var single = {
-      1: '1' + pSpan,
-      2: '1' + bSpan,
-      3: '2' + pSpan,
-      4: '2' + bSpan,
-      9: '3' + pSpan,
-      10: '3' + bSpan,
-      11: '4' + pSpan,
-      12: '4' + bSpan,
-    };
-    if (single[m]) return single[m];
-    if (I18N().getLang() === 'zh') {
-      var zh = betsLiveZhModeHtml(m);
-      if (zh) return zh;
+    if (I18N().pickMarkHtml) {
+      var html = I18N().pickMarkHtml(m);
+      if (html) return html;
     }
     return esc(modeLabel(m));
   }
 
-  /** HTML for 선택 column (number modes → yellow 3D ball). */
+  /** HTML for 선택 column — same wording as the bet-board buttons. */
   function betsLivePickHtml(row, noRatio) {
     var m = parseInt(row.mode, 10) || 0;
     var ratio = Number(row.ratio);
     var rTxt = (!noRatio && ratio > 0) ? ' [' + (Math.round(ratio * 100) / 100).toString() + ']' : '';
-    if (m >= 30 && m <= 39) {
-      var n = m - 30;
-      return '<span class="m-bets-pick-inner">'
-        + '<span class="m-bets-pb-ball" aria-label="' + n + '">' + n + '</span>'
-        + (rTxt ? '<span class="m-bets-pick-ratio">' + esc(rTxt) + '</span>' : '')
-        + '</span>';
-    }
     return '<span class="m-bets-pick-inner">'
       + betsLiveModeHtml(m)
       + (rTxt ? '<span class="m-bets-pick-ratio">' + esc(rTxt) + '</span>' : '')
       + '</span>';
+  }
+
+  /* Powerball rows (modes 1–8, 30–39) vs normal-ball rows (9–16). */
+  function betRowClass(mode) {
+    var m = parseInt(mode, 10) || 0;
+    if (m >= 9 && m <= 16) return 'm-bets-row--nb';
+    if ((m >= 1 && m <= 8) || (m >= 30 && m <= 39)) return 'm-bets-row--pb';
+    return 'm-bets-row--light';
   }
 
   function stopBetsLivePoll() {
@@ -836,38 +791,26 @@ var html = ''
     }
   }
 
-  /* Official open-source icons (Heroicons v2 solid / Lucide) — not hand-drawn paths. */
-  var ICO_THUMB_UP = '<svg class="m-bets-res-svg" viewBox="0 0 24 24" aria-hidden="true">'
-    + '<path fill="currentColor" d="M7.493 18.5c-.425 0-.82-.236-.975-.632A7.48 7.48 0 0 1 6 15.125c0-1.75.599-3.358 1.602-4.634.151-.192.373-.309.6-.397.473-.183.89-.514 1.212-.924a9.042 9.042 0 0 1 2.861-2.4c.723-.384 1.35-.956 1.653-1.715a4.498 4.498 0 0 0 .322-1.672V2.75A.75.75 0 0 1 15 2a2.25 2.25 0 0 1 2.25 2.25c0 1.152-.26 2.243-.723 3.218-.266.558.107 1.282.725 1.282h3.126c1.026 0 1.945.694 2.054 1.715.045.422.068.85.068 1.285a11.95 11.95 0 0 1-2.649 7.521c-.388.482-.987.729-1.605.729H14.23c-.483 0-.964-.078-1.423-.23l-3.114-1.04a4.501 4.501 0 0 0-1.423-.23h-.777ZM2.331 10.727a11.969 11.969 0 0 0-.831 4.398 12 12 0 0 0 .52 3.507C2.28 19.482 3.105 20 3.994 20H4.9c.445 0 .72-.498.523-.898a8.963 8.963 0 0 1-.924-3.977c0-1.708.476-3.305 1.302-4.666.245-.403-.028-.959-.5-.959H4.25c-.832 0-1.612.453-1.918 1.227Z"/>'
-    + '</svg>';
-  var ICO_THUMB_DOWN = '<svg class="m-bets-res-svg" viewBox="0 0 24 24" aria-hidden="true">'
-    + '<path fill="currentColor" d="M15.73 5.5h1.035A7.465 7.465 0 0 1 18 9.625a7.465 7.465 0 0 1-1.235 4.125h-.148c-.806 0-1.534.446-2.031 1.08a9.04 9.04 0 0 1-2.861 2.4c-.723.384-1.35.956-1.653 1.715a4.499 4.499 0 0 0-.322 1.672v.633A.75.75 0 0 1 9 22a2.25 2.25 0 0 1-2.25-2.25c0-1.152.26-2.243.723-3.218.266-.558-.107-1.282-.725-1.282H3.622c-1.026 0-1.945-.694-2.054-1.715A12.137 12.137 0 0 1 1.5 12.25c0-2.848.992-5.464 2.649-7.521C4.537 4.247 5.136 4 5.754 4H9.77a4.5 4.5 0 0 1 1.423.23l3.114 1.04a4.5 4.5 0 0 0 1.423.23ZM21.669 14.023c.536-1.362.831-2.845.831-4.398 0-1.22-.182-2.398-.52-3.507-.26-.85-1.084-1.368-1.973-1.368H19.1c-.445 0-.72.498-.523.898.591 1.2.924 2.55.924 3.977a8.958 8.958 0 0 1-1.302 4.666c-.245.403.028.959.5.959h1.053c.832 0 1.612-.453 1.918-1.227Z"/>'
-    + '</svg>';
-  var ICO_X = '<svg class="m-bets-res-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
-    + '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'
-    + '</svg>';
-  var ICO_WAIT = '<svg class="m-bets-res-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
-    + '<circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.2 1.8"/>'
-    + '</svg>';
+  /* Equal-size rounded text badges: 中奖 / 未中 / 取消 / 等待 */
+  function resultKindMeta(kind) {
+    if (kind === 'win') return { cls: 'm-bets-res--win', key: 'mgmtStateWin' };
+    if (kind === 'lose') return { cls: 'm-bets-res--lose', key: 'mgmtStateLose' };
+    if (kind === 'cancel') return { cls: 'm-bets-res--cancel', key: 'mgmtStateCancel' };
+    return { cls: 'm-bets-res--wait', key: 'mgmtStateWait' };
+  }
 
   function svgResultIco(kind) {
-    if (kind === 'win') {
-      return '<span class="m-bets-res m-bets-res--win" title="win">' + ICO_THUMB_UP + '</span>';
-    }
-    if (kind === 'lose') {
-      return '<span class="m-bets-res m-bets-res--lose" title="lose">' + ICO_THUMB_DOWN + '</span>';
-    }
-    if (kind === 'cancel') {
-      return '<span class="m-bets-res m-bets-res--cancel" aria-hidden="true">' + ICO_X + '</span>';
-    }
-    return '<span class="m-bets-res m-bets-res--wait" title="wait">' + ICO_WAIT + '</span>';
+    var meta = resultKindMeta(kind);
+    var label = I18N().t(meta.key) || '-';
+    return '<span class="m-bets-res ' + meta.cls + '" title="' + esc(label) + '">' + esc(label) + '</span>';
   }
 
   function cancelResultBtnHtml(betId, busy) {
+    var label = I18N().t('mgmtStateCancel') || I18N().t('histCancel') || '-';
     return '<button type="button" class="m-bets-res m-bets-res--cancel m-bets-cancel" data-bet-id="' + betId + '"'
-      + ' aria-label="' + esc(I18N().t('histCancel')) + '"'
+      + ' aria-label="' + esc(label) + '"'
       + (busy ? ' disabled' : '') + '>'
-      + ICO_X + '</button>';
+      + esc(label) + '</button>';
   }
 
   function moneyMqHtml(txt) {
@@ -937,15 +880,14 @@ var html = ''
       + '<thead><tr>'
       + '<th>' + esc(I18N().t('mgmtBetColRound')) + '</th>'
       + '<th>' + esc(I18N().t('mgmtBetColPick')) + '</th>'
-      + '<th>' + esc(I18N().t('mgmtBetColAmount')) + '</th>'
-      + '<th>' + esc(I18N().t('mgmtBetColWin')) + '</th>'
+      + '<th class="m-bets-money">' + esc(I18N().t('mgmtBetColAmount')) + '</th>'
+      + '<th class="m-bets-money">' + esc(I18N().t('mgmtBetColWin')) + '</th>'
       + '<th>' + esc(I18N().t('mgmtBetColResult')) + '</th>'
       + '</tr></thead><tbody>';
     if (!rows || !rows.length) {
       html += '<tr><td colspan="5" class="m-charge-empty">' + esc(I18N().t('mgmtHistEmpty')) + '</td></tr>';
     } else {
       var prevRound = null;
-      var stripeDark = false;
       for (var i = 0; i < rows.length; i++) {
         var r = rows[i] || {};
         var round = parseInt(r.round, 10) || 0;
@@ -957,10 +899,7 @@ var html = ''
         var st = betResultMeta(r.state);
         var stateN = parseInt(r.state, 10) || 0;
         var winAmt = stateN === 3 ? (Number(r.win_amount) || 0) : 0;
-        if (prevRound != null && prevRound !== round) {
-          stripeDark = !stripeDark;
-        }
-        var trCls = stripeDark ? 'm-bets-row--dark' : 'm-bets-row--light';
+        var trCls = betRowClass(r.mode);
         if (prevRound != null && prevRound !== round) trCls += ' m-bets-sep';
         var betId = parseInt(r.id, 10) || 0;
         var resultHtml;
@@ -982,8 +921,8 @@ var html = ''
         html += '<tr class="' + trCls + '">'
           + '<td class="m-bets-round" data-round="' + round + '">' + esc(roundTxt) + '</td>'
           + '<td class="m-bets-pick">' + betsLivePickHtml(r, compact) + '</td>'
-          + '<td class="m-bets-amt">' + (compact ? moneyMqHtml(amtTxt) : esc(amtTxt)) + '</td>'
-          + '<td class="m-bets-win">' + (compact ? moneyMqHtml(winTxt) : esc(winTxt)) + '</td>'
+          + '<td class="m-bets-money m-bets-amt">' + (compact ? moneyMqHtml(amtTxt) : esc(amtTxt)) + '</td>'
+          + '<td class="m-bets-money m-bets-win">' + (compact ? moneyMqHtml(winTxt) : esc(winTxt)) + '</td>'
           + '<td class="m-bets-result">' + resultHtml + '</td>'
           + '</tr>';
         prevRound = round;
@@ -1168,34 +1107,11 @@ var html = ''
     return parseInt(r && r.state, 10) === 3 ? (Number(r.amount) || 0) : 0;
   }
 
-  /** Settled result letters for the rooms this bet was on (result = r1+r2+r3+r4). */
-  function resultCharsForMode(mode, result) {
-    var s = String(result || '');
-    var m = parseInt(mode, 10) || 0;
-    if (s.length < 4) return '';
-    if (m === 1 || m === 2) return s.charAt(0);
-    if (m === 3 || m === 4) return s.charAt(1);
-    if (m >= 5 && m <= 8) return s.charAt(0) + s.charAt(1);
-    if (m === 9 || m === 10) return s.charAt(2);
-    if (m === 11 || m === 12) return s.charAt(3);
-    if (m >= 13 && m <= 16) return s.charAt(2) + s.charAt(3);
-    return '';
-  }
-
-  function resultBallHtml(ch) {
-    var c = String(ch || '').toUpperCase();
-    if (c !== 'P' && c !== 'B' && c !== 'T') return '';
-    var kind = c === 'P' ? 'p' : (c === 'B' ? 'b' : 't');
-    return '<span class="m-bets-ball m-bets-ball--' + kind + '">' + c + '</span>';
-  }
-
   function betsAllResultHtml(r) {
     var st = parseInt(r && r.state, 10) || 0;
-    var chars = (st === 2 || st === 3) ? resultCharsForMode(r.mode, r.result) : '';
-    if (chars) {
-      var balls = '';
-      for (var i = 0; i < chars.length; i++) balls += resultBallHtml(chars.charAt(i));
-      if (balls) return '<span class="m-bets-balls">' + balls + '</span>';
+    if ((st === 2 || st === 3) && I18N().resultMarkHtml) {
+      var mark = I18N().resultMarkHtml(r.mode, r.result);
+      if (mark) return '<span class="m-bets-pick-inner">' + mark + '</span>';
     }
     if (st === 3) return svgResultIco('win');
     if (st === 2) return svgResultIco('lose');
@@ -1219,26 +1135,22 @@ var html = ''
       + '<th>' + t('mgmtBetColTime') + '</th>'
       + '<th>' + t('mgmtBetColPick') + '</th>'
       + '<th>' + t('mgmtBetColWinResult') + '</th>'
-      + '<th>' + t('mgmtBetColBetAmt') + '</th>'
-      + '<th>' + t('mgmtBetColStakeHit') + '</th>'
+      + '<th class="m-bets-money">' + t('mgmtBetColBetAmt') + '</th>'
+      + '<th class="m-bets-money">' + t('mgmtBetColStakeHit') + '</th>'
       + '<th>' + t('mgmtBetColRatio') + '</th>'
       + '<th>' + t('mgmtBetColPoint') + '</th>'
-      + '<th>' + t('mgmtBetColHitAmt') + '</th>'
+      + '<th class="m-bets-money">' + t('mgmtBetColHitAmt') + '</th>'
       + '</tr></thead><tbody>';
     if (!rows || !rows.length) {
       html += '<tr><td colspan="10" class="m-charge-empty">' + t('mgmtHistEmpty') + '</td></tr>';
     } else {
       var prevRound = null;
-      var stripeDark = false;
       for (var i = 0; i < rows.length; i++) {
         var r = rows[i] || {};
         var round = parseInt(r.round, 10) || 0;
         var winAmt = parseInt(r.state, 10) === 3 ? (Number(r.win_amount) || 0) : 0;
-        if (prevRound != null && prevRound !== round) {
-          stripeDark = !stripeDark;
-        }
         var betId = parseInt(r.id, 10) || 0;
-        var trCls = stripeDark ? 'm-bets-row--dark' : 'm-bets-row--light';
+        var trCls = betRowClass(r.mode);
         if (prevRound != null && prevRound !== round) trCls += ' m-bets-sep';
         if (betId && betId === state.betsAllPick) trCls += ' m-bets-row--pick';
         html += '<tr class="' + trCls + '"' + (betId ? ' data-bet-id="' + betId + '"' : '') + '>'
@@ -1246,12 +1158,12 @@ var html = ''
           + '<td>' + esc(r.uid || state.member.uid || '-') + '</td>'
           + '<td class="m-bets-time">' + fmtBetClock(r.created_at) + '</td>'
           + '<td class="m-bets-pick">' + betsLivePickHtml(r, true) + '</td>'
-          + '<td>' + betsAllResultHtml(r) + '</td>'
-          + '<td class="m-bets-amt">' + esc(fmtMoney(r.amount)) + '</td>'
-          + '<td>' + esc(fmtMoney(stakeHitAmt(r))) + '</td>'
+          + '<td class="m-bets-pick">' + betsAllResultHtml(r) + '</td>'
+          + '<td class="m-bets-money m-bets-amt">' + esc(fmtMoney(r.amount)) + '</td>'
+          + '<td class="m-bets-money">' + esc(fmtMoney(stakeHitAmt(r))) + '</td>'
           + '<td>' + esc(fmtRatio(r.ratio)) + '</td>'
           + '<td>' + esc(fmtPoint(r.point)) + '</td>'
-          + '<td class="m-bets-win">' + esc(fmtMoney(winAmt)) + '</td>'
+          + '<td class="m-bets-money m-bets-win">' + esc(fmtMoney(winAmt)) + '</td>'
           + '</tr>';
         prevRound = round;
       }

@@ -87,8 +87,8 @@
         mgmtBetColAmount: '베팅금',
         mgmtBetColWin: '당첨금',
         mgmtBetColResult: '결과',
-        mgmtBetHit: '적중',
-        mgmtBetMiss: '미적중',
+        mgmtBetHit: '당첨',
+        mgmtBetMiss: '미당첨',
         mgmtBetsAll: '베팅내역',
         mgmtBetsAllTitle: '베팅내역',
         mgmtBetsRolling: '환율',
@@ -138,7 +138,7 @@
         mgmtPointColProc: '처리일시',
         mgmtPointNeedAmount: '신청포인트를 입력하세요',
         mgmtStateWait: '대기',
-        mgmtStateLose: '낙첨',
+        mgmtStateLose: '미당첨',
         mgmtStateWin: '당첨',
         mgmtStateCancel: '취소',
         mgmtChargeAmount: '신청금액',
@@ -186,8 +186,8 @@
         betSumLabel: '일반볼',
         betOdd: '홀',
         betEven: '짝',
-        betUnder: '소',
-        betOver: '대',
+        betUnder: '언더',
+        betOver: '오버',
         betReset: '초기화',
         betPlace: '베팅하기',
         betDraft: '베팅금액',
@@ -375,7 +375,7 @@
         mgmtPointNeedAmount: '请输入申请积分',
         mgmtStateWait: '等待',
         mgmtStateLose: '未中',
-        mgmtStateWin: '已中',
+        mgmtStateWin: '中奖',
         mgmtStateCancel: '取消',
         mgmtChargeAmount: '申请金额',
         mgmtChargeId: '充值ID',
@@ -838,6 +838,121 @@
     else setLang('ko');
   }
 
+  /**
+   * ZH combo pick colors: size (小蓝/大红) first, then parity (单蓝/双红).
+   * 单+小→蓝+蓝, 单+大→红+蓝, 双+小→蓝+红, 双+大→红+红
+   * Returns ['蓝'|'红', '蓝'|'红'] or null.
+   */
+  var ZH_COMBO_BY_MODE = {
+    5: ['蓝', '蓝'], 13: ['蓝', '蓝'],
+    6: ['蓝', '红'], 14: ['蓝', '红'],
+    7: ['红', '蓝'], 15: ['红', '蓝'],
+    8: ['红', '红'], 16: ['红', '红'],
+  };
+  var ZH_COMBO_BY_KIND = {
+    ou: ['蓝', '蓝'],
+    eu: ['蓝', '红'],
+    ob: ['红', '蓝'],
+    eb: ['红', '红'],
+  };
+
+  function zhComboParts(modeOrKind) {
+    if (current !== 'zh') return null;
+    if (ZH_COMBO_BY_KIND[modeOrKind]) return ZH_COMBO_BY_KIND[modeOrKind].slice();
+    var m = parseInt(modeOrKind, 10);
+    if (ZH_COMBO_BY_MODE[m]) return ZH_COMBO_BY_MODE[m].slice();
+    return null;
+  }
+
+  function zhComboText(modeOrKind) {
+    var parts = zhComboParts(modeOrKind);
+    return parts ? parts.join('+') : null;
+  }
+
+  function escPick(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function pickSide(isP, text) {
+    return '<span class="' + (isP ? 'm-pick-p' : 'm-pick-b') + '">' + escPick(text) + '</span>';
+  }
+
+  function pickPlus() {
+    return '<span class="m-pick-plus">+</span>';
+  }
+
+  var PICK_KIND = {
+    1: 'odd', 2: 'even', 3: 'under', 4: 'over',
+    5: 'ou', 6: 'eu', 7: 'ob', 8: 'eb',
+    9: 'odd', 10: 'even', 11: 'under', 12: 'over',
+    13: 'ou', 14: 'eu', 15: 'ob', 16: 'eb',
+  };
+
+  /** Button label HTML shared by the bet board and history tables. */
+  function pickMarkHtml(mode) {
+    var m = parseInt(mode, 10) || 0;
+    if (m >= 30 && m <= 39) return escPick(String(m - 30));
+    var kind = PICK_KIND[m];
+    if (!kind) return '';
+    var zh = zhComboParts(kind);
+    if (zh) {
+      return pickSide(zh[0] === '蓝', zh[0]) + pickPlus() + pickSide(zh[1] === '蓝', zh[1]);
+    }
+    var odd = t('betOdd');
+    var even = t('betEven');
+    var under = t('betUnder');
+    var over = t('betOver');
+    if (kind === 'odd') return pickSide(true, odd);
+    if (kind === 'even') return pickSide(false, even);
+    if (kind === 'under') return pickSide(true, under);
+    if (kind === 'over') return pickSide(false, over);
+    if (kind === 'ou') return pickSide(true, odd) + pickPlus() + pickSide(true, under);
+    if (kind === 'eu') return pickSide(false, even) + pickPlus() + pickSide(true, under);
+    if (kind === 'ob') return pickSide(true, odd) + pickPlus() + pickSide(false, over);
+    return pickSide(false, even) + pickPlus() + pickSide(false, over);
+  }
+
+  /**
+   * Settled outcome in the same wording as the bet button.
+   * result is r1+r2+r3+r4 (P = odd/under, B = even/over).
+   * ZH combos stay 蓝/红, size color then parity color.
+   */
+  function resultMarkHtml(mode, result) {
+    var m = parseInt(mode, 10) || 0;
+    var s = String(result || '');
+    if (s.length < 4) return '';
+    var parity = '';
+    var size = '';
+    var combo = false;
+    if (m === 1 || m === 2) parity = s.charAt(0);
+    else if (m === 3 || m === 4) size = s.charAt(1);
+    else if (m >= 5 && m <= 8) { parity = s.charAt(0); size = s.charAt(1); combo = true; }
+    else if (m === 9 || m === 10) parity = s.charAt(2);
+    else if (m === 11 || m === 12) size = s.charAt(3);
+    else if (m >= 13 && m <= 16) { parity = s.charAt(2); size = s.charAt(3); combo = true; }
+    else return '';
+    if (parity !== 'P' && parity !== 'B') parity = '';
+    if (size !== 'P' && size !== 'B') size = '';
+    if (combo) {
+      if (!parity || !size) return '';
+      if (current === 'zh') {
+        var sizeWord = size === 'P' ? '蓝' : '红';
+        var parityWord = parity === 'P' ? '蓝' : '红';
+        return pickSide(size === 'P', sizeWord) + pickPlus() + pickSide(parity === 'P', parityWord);
+      }
+      var left = parity === 'P' ? pickSide(true, t('betOdd')) : pickSide(false, t('betEven'));
+      var right = size === 'P' ? pickSide(true, t('betUnder')) : pickSide(false, t('betOver'));
+      return left + pickPlus() + right;
+    }
+    if (parity) return parity === 'P' ? pickSide(true, t('betOdd')) : pickSide(false, t('betEven'));
+    if (size) return size === 'P' ? pickSide(true, t('betUnder')) : pickSide(false, t('betOver'));
+    return '';
+  }
+
   window.PBGM_I18N = {
     getLang: function () { return current; },
     setLang: setLang,
@@ -851,6 +966,10 @@
     formatRoundWithDay: formatRoundWithDay,
     formatRoundWithDayHtml: formatRoundWithDayHtml,
     formatPatternTitleHtml: formatPatternTitleHtml,
+    zhComboParts: zhComboParts,
+    zhComboText: zhComboText,
+    pickMarkHtml: pickMarkHtml,
+    resultMarkHtml: resultMarkHtml,
     onChange: function (fn) { if (typeof fn === 'function') listeners.push(fn); },
   };
 })();

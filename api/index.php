@@ -340,7 +340,7 @@ function api_history()
 
 function format_bet_row($r)
 {
-    $stateMap = [1 => '等待', 2 => '未中', 3 => '已中', 4 => '取消'];
+    $stateMap = [1 => '等待', 2 => '未中', 3 => '中奖', 4 => '取消'];
     $st = (int)$r['state'];
     return [
         'id' => (int)$r['id'],

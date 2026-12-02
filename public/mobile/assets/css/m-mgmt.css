@@ -1063,6 +1063,33 @@ html:lang(zh-CN), html:lang(zh), body:lang(zh-CN), body:lang(zh) {
   color: #1a2744;
 }
 
+/* Lane fills share --lane-pb-bg / --lane-nb-bg with the bet buttons. */
+.m-bets-table tr.m-bets-row--pb td {
+  background: var(--lane-pb-bg);
+  color: #1a2744;
+}
+
+.m-bets-table tr.m-bets-row--nb td {
+  background: var(--lane-nb-bg);
+  color: #1a2744;
+}
+
+.m-bets-table .m-pick-p { color: var(--pick-p); }
+.m-bets-table .m-pick-b { color: var(--pick-b); }
+.m-bets-table .m-pick-plus { color: var(--pick-plus); }
+
+.m-bets-table th.m-bets-money,
+.m-bets-table td.m-bets-money {
+  text-align: right;
+}
+
+.m-bets-money .m-bets-mq-track.is-fit {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  text-align: right;
+}
+
 .m-bets-pick {
   text-align: center !important;
 }
@@ -1086,8 +1113,8 @@ html:lang(zh-CN), html:lang(zh), body:lang(zh-CN), body:lang(zh) {
 }
 
 .m-bets-table--compact col.m-col-round { width: 7.6ch; }
-.m-bets-table--compact col.m-col-pick { width: 5.4em; }
-.m-bets-table--compact col.m-col-result { width: 32px; }
+.m-bets-table--compact col.m-col-pick { width: auto; }
+.m-bets-table--compact col.m-col-result { width: 56px; }
 .m-bets-table--compact col.m-col-amt,
 .m-bets-table--compact col.m-col-win { width: auto; }
 
@@ -1127,52 +1154,47 @@ html:lang(zh-CN), html:lang(zh), body:lang(zh-CN), body:lang(zh) {
   max-width: 100%;
 }
 
-/* Result status badges — 24px circle + 14px official icons (Heroicons solid / Lucide) */
+/* Result status badges — equal-size rounded rects (中奖/未中/取消/等待) */
 .m-bets-res {
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
-  min-width: 24px;
-  min-height: 24px;
-  padding: 0;
+  width: 48px;
+  height: 22px;
+  min-width: 48px;
+  min-height: 22px;
+  max-width: 48px;
+  padding: 0 2px;
   border: 0;
-  border-radius: 50%;
+  border-radius: 4px;
   vertical-align: middle;
-  line-height: 0;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
   color: #FFFFFF;
+  cursor: default;
   -webkit-tap-highlight-color: transparent;
 }
 
-.m-bets-res-svg {
-  display: block;
-  width: 14px;
-  height: 14px;
-  flex: 0 0 auto;
-}
-
 .m-bets-res--win {
-  background: linear-gradient(135deg, #10B981 0%, #059669 100%);
-  box-shadow: 0 2px 5px rgba(16, 185, 129, 0.35);
+  background: #22A06B;
 }
 
 .m-bets-res--lose {
-  background: #94A3B8;
-  box-shadow: 0 1px 3px rgba(71, 85, 105, 0.28);
+  background: #E53935;
 }
 
 .m-bets-res--wait {
-  background: #CBD5E1;
-  color: #475569;
-  box-shadow: 0 1px 3px rgba(100, 116, 139, 0.22);
+  background: #8A93A3;
 }
 
 .m-bets-res--cancel {
-  background: #EF4444;
-  box-shadow: 0 2px 5px rgba(239, 68, 68, 0.35);
-  cursor: default;
+  background: #E6B800;
 }
 
 button.m-bets-res--cancel {
@@ -1181,7 +1203,7 @@ button.m-bets-res--cancel {
 }
 
 button.m-bets-res--cancel:active {
-  transform: scale(0.9);
+  transform: scale(0.96);
 }
 
 button.m-bets-res--cancel:disabled {
@@ -1421,39 +1443,31 @@ button.m-bets-res--cancel:disabled {
 }
 
 .m-bets-mark--p {
-  color: #3b9eff;
+  color: var(--pick-p);
 }
 
 .m-bets-mark--b {
-  color: #ff4d4d;
+  color: var(--pick-b);
 }
 
-/* Chinese 선택: mirrors the bet board game buttons (.m-bet-block.is-pb / .is-nb .m-bet-opt) */
+/* Lane wrapper kept for older markup; color comes from .m-pick-p / .m-pick-b. */
 .m-bets-lane {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-width: 2.2em;
-  margin-bottom: 2px;
-  padding: 3px 7px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 7px;
+  /* margin-bottom: 2px; */
+  /* padding: 3px 7px; */
+  /* border: 1px solid rgba(255, 255, 255, 0.22); */
+  /* border-radius: 7px; */
   font-weight: 900;
   line-height: 1;
   white-space: nowrap;
 }
 
-.m-bets-lane--pb {
-  background: linear-gradient(180deg, #1d6fe0 0%, #0c4eab 100%);
-  color: #fff;
-  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
-  box-shadow: 0 2px 0 #083572, 0 3px 6px rgba(12, 78, 171, 0.4);
-}
-
+.m-bets-lane--pb,
 .m-bets-lane--nb {
-  background: linear-gradient(180deg, #d7ebff 0%, #9ec8f5 100%);
-  color: #0c3f86;
-  box-shadow: 0 2px 0 #6ea0d4;
+  color: inherit;
 }
 
 .m-bets-pick-ratio {
@@ -1487,49 +1501,59 @@ button.m-bets-res--cancel:disabled {
 }
 
 .m-bets-badge {
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 44px;
+  width: 48px;
+  height: 22px;
+  min-width: 48px;
   min-height: 22px;
-  padding: 3px 6px;
+  max-width: 48px;
+  padding: 0 2px;
   border-radius: 4px;
   font-size: 11px;
   font-weight: 800;
   line-height: 1;
   color: #fff;
   vertical-align: middle;
+  white-space: nowrap;
+  overflow: hidden;
 }
 
 .m-bets-badge.is-wait {
-  background: #6b7a90;
+  background: #8A93A3;
 }
 
 .m-bets-badge.is-lose {
-  background: #d64545;
+  background: #E53935;
 }
 
 .m-bets-badge.is-win {
-  background: #2f9e5a;
+  background: #22A06B;
 }
 
 .m-bets-badge.is-cancel {
-  background: #8a8a8a;
+  background: #E6B800;
 }
 
 .m-bets-cancel {
   border: 0;
   margin: 0;
+  padding: 0 2px;
   font-family: inherit;
-  background: linear-gradient(180deg, #ffb347 0%, #f07a12 100%);
-  box-shadow: 0 2px 0 #9a4a06;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  color: #FFFFFF;
+  background: #E6B800;
+  box-shadow: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 
 .m-bets-cancel:active {
-  transform: translateY(1px);
-  box-shadow: 0 1px 0 #9a4a06;
+  transform: scale(0.96);
 }
 
 .m-bets-cancel:disabled {
@@ -2683,13 +2707,13 @@ button.m-bets-res--cancel:disabled {
   border-top: 2px solid rgba(47, 127, 224, 0.28);
 }
 
-#pageBetsAll .m-bets-table tr.m-bets-row--light td {
-  background: #ffffff;
+#pageBetsAll .m-bets-table tr.m-bets-row--pb td {
+  background: var(--lane-pb-bg);
   color: #1a2744;
 }
 
-#pageBetsAll .m-bets-table tr.m-bets-row--dark td {
-  background: #e7f4ff;
+#pageBetsAll .m-bets-table tr.m-bets-row--nb td {
+  background: var(--lane-nb-bg);
   color: #1a2744;
 }
 
@@ -2930,9 +2954,9 @@ button.m-bets-res--cancel:disabled {
   line-height: 1;
 }
 
-#pageBetsAll .m-bets-detail-v--pick .m-bets-mark {
-  font-size: inherit;
-}
+#pageBetsAll .m-bets-detail-v .m-pick-p { color: var(--pick-p); }
+#pageBetsAll .m-bets-detail-v .m-pick-b { color: var(--pick-b); }
+#pageBetsAll .m-bets-detail-v .m-pick-plus { color: var(--pick-plus); }
 
 #pageBetsAll .m-bets-detail-v .m-bets-ball {
   width: calc(var(--bets-detail-row-h) * 0.75);

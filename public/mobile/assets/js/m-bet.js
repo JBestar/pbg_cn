@@ -126,7 +126,11 @@
       return t('betPbLabel') + ' ' + (mode - 30);
     }
     var pair = PICK_KEY[mode];
-    if (pair && pair.length === 3) return t(pair[0]) + ' ' + t(pair[1]) + '+' + t(pair[2]);
+    if (pair && pair.length === 3) {
+      var zhCombo = I18N().zhComboText ? I18N().zhComboText(mode) : null;
+      if (zhCombo) return t(pair[0]) + ' ' + zhCombo;
+      return t(pair[0]) + ' ' + t(pair[1]) + '+' + t(pair[2]);
+    }
     if (pair) return t(pair[0]) + ' ' + t(pair[1]);
     var info = MODE_INFO[mode];
     if (!info) return '';
@@ -429,15 +433,35 @@
       var kind = btn.getAttribute('data-kind');
       var mark = btn.querySelector('[data-role="mark"]');
       if (!mark) return;
+      var mode = parseInt(btn.getAttribute('data-bet-mode'), 10);
+      if (kind !== 'num' && mode >= 1 && mode <= 16 && I18N().pickMarkHtml) {
+        var shared = I18N().pickMarkHtml(mode);
+        if (shared) {
+          mark.innerHTML = shared;
+          return;
+        }
+      }
       var t = function (k) { return I18N().t(k); };
       if (kind === 'odd') mark.textContent = t('betOdd');
       else if (kind === 'even') mark.textContent = t('betEven');
       else if (kind === 'under') mark.textContent = t('betUnder');
       else if (kind === 'over') mark.textContent = t('betOver');
-      else if (kind === 'ou') mark.innerHTML = sideSpan(true, t('betOdd')) + plusSpan() + sideSpan(true, t('betUnder'));
-      else if (kind === 'eu') mark.innerHTML = sideSpan(false, t('betEven')) + plusSpan() + sideSpan(true, t('betUnder'));
-      else if (kind === 'ob') mark.innerHTML = sideSpan(true, t('betOdd')) + plusSpan() + sideSpan(false, t('betOver'));
-      else if (kind === 'eb') mark.innerHTML = sideSpan(false, t('betEven')) + plusSpan() + sideSpan(false, t('betOver'));
+      else if (kind === 'ou' || kind === 'eu' || kind === 'ob' || kind === 'eb') {
+        var zhParts = I18N().zhComboParts ? I18N().zhComboParts(kind) : null;
+        if (zhParts) {
+          mark.innerHTML = sideSpan(zhParts[0] === '蓝', zhParts[0])
+            + plusSpan()
+            + sideSpan(zhParts[1] === '蓝', zhParts[1]);
+        } else if (kind === 'ou') {
+          mark.innerHTML = sideSpan(true, t('betOdd')) + plusSpan() + sideSpan(true, t('betUnder'));
+        } else if (kind === 'eu') {
+          mark.innerHTML = sideSpan(false, t('betEven')) + plusSpan() + sideSpan(true, t('betUnder'));
+        } else if (kind === 'ob') {
+          mark.innerHTML = sideSpan(true, t('betOdd')) + plusSpan() + sideSpan(false, t('betOver'));
+        } else {
+          mark.innerHTML = sideSpan(false, t('betEven')) + plusSpan() + sideSpan(false, t('betOver'));
+        }
+      }
       else if (kind === 'p') mark.textContent = t('markP');
       else if (kind === 'b') mark.textContent = t('markB');
       else if (kind === 'pp') mark.innerHTML = comboMarkHtml(true, true);

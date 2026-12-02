@@ -1,3 +1,30 @@
+/* Shared pick colors — bet buttons and history tables both read these. */
+:root {
+  --lane-pb-bg: linear-gradient(180deg, #e8f4ff 0%, #ffffff 45%, #9ec8f5 100%);
+  --lane-nb-bg: linear-gradient(180deg, #ffe8e8 0%, #f8e5e5 45%, #edb1b1 100%);
+  --pick-p: #0014ff;
+  --pick-b: #ff0000;
+  --pick-plus: #111;
+}
+
+.m-pick-p {
+  color: var(--pick-p);
+  font-weight: 900;
+  text-shadow: none;
+}
+
+.m-pick-b {
+  color: var(--pick-b);
+  font-weight: 900;
+  text-shadow: none;
+}
+
+.m-pick-plus {
+  color: var(--pick-plus);
+  font-weight: 900;
+  text-shadow: none;
+}
+
 /* ===== Betting page — mobile 3D cards ===== */
 .m-bet {
   --bet-gap: 4px;
@@ -903,28 +930,29 @@
   }
 }
 
-/* PB block — same fill as former .is-odd.is-soft (light blue) */
+/* PB block — light blue, same token as history rows */
 .m-bet-block.is-pb .m-bet-opt {
-  background: linear-gradient(180deg, #e8f4ff 0%, #ffffff 45%, var(--bet-nb) 100%);
+  background: var(--lane-pb-bg);
   color: #0c3f86;
   box-shadow: 0 3px 0 var(--bet-nb-deep);
 }
 
-/* NB block — same fill as former .is-even.is-soft (light red/pink) */
+/* NB block — light pink, same token as history rows */
 .m-bet-block.is-nb .m-bet-opt {
-  background: linear-gradient(180deg, #ffe8e8 0%, #ffc4c4 45%, #f09898 100%);
+  background: var(--lane-nb-bg);
   color: #8a1010;
   box-shadow: 0 3px 0 #d07070;
 }
 
-/* 홀·소 = 파랑, 짝·대 = 빨강 */
+/* 홀·언더 = 파랑, 짝·오버 = 빨강 */
 .m-bet-block.is-pb .m-bet-opt.is-odd .m-bet-opt-mark,
 .m-bet-block.is-pb .m-bet-opt.is-under .m-bet-opt-mark,
 .m-bet-block.is-nb .m-bet-opt.is-odd .m-bet-opt-mark,
 .m-bet-block.is-nb .m-bet-opt.is-under .m-bet-opt-mark,
 .m-bet-block.is-pb .m-bet-opt .m-bet-mark-p,
-.m-bet-block.is-nb .m-bet-opt .m-bet-mark-p {
-  color: #0014ff;
+.m-bet-block.is-nb .m-bet-opt .m-bet-mark-p,
+.m-bet-opt-mark .m-pick-p {
+  color: var(--pick-p);
   text-shadow: none;
 }
 
@@ -933,8 +961,9 @@
 .m-bet-block.is-nb .m-bet-opt.is-even .m-bet-opt-mark,
 .m-bet-block.is-nb .m-bet-opt.is-over .m-bet-opt-mark,
 .m-bet-block.is-pb .m-bet-opt .m-bet-mark-b,
-.m-bet-block.is-nb .m-bet-opt .m-bet-mark-b {
-  color: #ff0000;
+.m-bet-block.is-nb .m-bet-opt .m-bet-mark-b,
+.m-bet-opt-mark .m-pick-b {
+  color: var(--pick-b);
   text-shadow: none;
 }
 
@@ -970,8 +999,9 @@
   color: inherit;
 }
 
-.m-bet-opt-mark .m-bet-mark-plus {
-  color: #111;
+.m-bet-opt-mark .m-bet-mark-plus,
+.m-bet-opt-mark .m-pick-plus {
+  color: var(--pick-plus);
   font-weight: 900;
 }
 
