@@ -73,7 +73,9 @@
     if (v == null || v === '') return '—';
     var n = Number(v);
     if (!isFinite(n)) return '—';
-    return (Math.round(n * 10) / 10).toFixed(1);
+    /* Keep hundredths (1.97) and drop trailing zeros (3.80 → 3.8). */
+    var text = (Math.round(n * 100) / 100).toFixed(2);
+    return text.replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
   }
 
   function escHtml(s) {
