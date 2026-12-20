@@ -797,7 +797,7 @@ html[lang="en"] .hud-blue .hud-store {
 }
 .bet-history col.col-round { width: 4.8em; }
 .bet-history col.col-mode { width: 11em; }
-.bet-history col.col-result { width: 3.6em; }
+.bet-history col.col-result { width: 4.2em; }
 .bet-history col.col-amount,
 .bet-history col.col-payout { width: auto; }
 
@@ -881,28 +881,33 @@ html[lang="en"] .hud-blue .hud-store {
 .bet-history .state-lose,
 .bet-history .state-win,
 .bet-history .state-cancel {
-  display: inline-block;
-  min-width: 2.6em;
-  padding: 2px 6px;
-  border-radius: 3px;
-  font-weight: 700;
-  font-size: 0.72rem;
-  line-height: 1.3;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  min-width: 48px;
+  height: 22px;
+  padding: 0 2px;
+  border-radius: 4px;
+  font-weight: 800;
+  font-size: 11px;
+  line-height: 1;
   text-shadow: none;
   color: #fff;
+  white-space: nowrap;
 }
 .bet-history .state-wait {
-  background: #f0b400;
-  color: #1a1400;
+  background: #8A93A3;
 }
 .bet-history .state-lose {
-  background: #e53935;
+  background: #E53935;
 }
 .bet-history .state-win {
-  background: #1e88e5;
+  background: #22A06B;
 }
 .bet-history .state-cancel {
-  background: #9e9e9e;
+  background: #E6B800;
 }
 .bet-history .bet-empty {
   color: #969696;

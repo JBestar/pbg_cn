@@ -94,7 +94,7 @@
         38: '8',
         39: '9',
       },
-      states: { 1: '대기', 2: '낙첨', 3: '당첨', 4: '취소' },
+      states: { 1: '대기', 2: '미당첨', 3: '당첨', 4: '취소' },
       pattern: { odd: 'P', even: 'B', under: 'P', over: 'B' },
       msg: {
         selectAmount: '금액을 선택하세요',
@@ -192,18 +192,19 @@
         2: '第一号 红',
         3: '第二号 蓝',
         4: '第二号 红',
-        5: '第一号 蓝 + 第二号 蓝',
-        6: '第一号 红 + 第二号 蓝',
-        7: '第一号 蓝 + 第二号 红',
-        8: '第一号 红 + 第二号 红',
+        /* Combo: size color first, then parity — 单+小蓝+蓝, 单+大红+蓝, 双+小蓝+红, 双+大红+红 */
+        5: '蓝+蓝',
+        6: '蓝+红',
+        7: '红+蓝',
+        8: '红+红',
         9: '第三号 蓝',
         10: '第三号 红',
         11: '第四号 蓝',
         12: '第四号 红',
-        13: '第三号 蓝 + 第四号 蓝',
-        14: '第三号 红 + 第四号 蓝',
-        15: '第三号 蓝 + 第四号 红',
-        16: '第三号 红 + 第四号 红',
+        13: '蓝+蓝',
+        14: '蓝+红',
+        15: '红+蓝',
+        16: '红+红',
         30: '0',
         31: '1',
         32: '2',
@@ -215,7 +216,7 @@
         38: '8',
         39: '9',
       },
-      states: { 1: '等待', 2: '未中', 3: '已中', 4: '取消' },
+      states: { 1: '等待', 2: '未中', 3: '中奖', 4: '取消' },
       pattern: { odd: '蓝', even: '红', under: '蓝', over: '红' },
       msg: {
         selectAmount: '请选择金额',
@@ -445,11 +446,19 @@
       13: [[3, true], [4, true]], 14: [[3, false], [4, true]],
       15: [[3, true], [4, false]], 16: [[3, false], [4, false]],
     };
+    /* ZH combo display: size color then parity color (not room-order P/B). */
+    var zhCombo = {
+      5: [true, true], 6: [true, false], 7: [false, true], 8: [false, false],
+      13: [true, true], 14: [true, false], 15: [false, true], 16: [false, false],
+    };
     if (m >= 30 && m <= 39) {
       var digit = String(m - 30);
       return '<span class="bet-pb-ball" aria-label="' + digit + '">'
         + '<span class="bet-pb-ball-num">' + digit + '</span>'
         + '</span>';
+    }
+    if (current === 'zh' && zhCombo[m]) {
+      return markSpan(zhCombo[m][0]) + '+' + markSpan(zhCombo[m][1]);
     }
     var spec = map[m];
     if (!spec) return (I18N.modes && I18N.modes[m]) || ('#' + m);

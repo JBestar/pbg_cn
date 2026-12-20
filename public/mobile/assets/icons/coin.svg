@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="coinSide" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#C27803"/>
+      <stop offset="35%" stop-color="#FBBF24"/>
+      <stop offset="70%" stop-color="#D97706"/>
+      <stop offset="100%" stop-color="#92400E"/>
+    </linearGradient>
+    <linearGradient id="coinTop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FEF9C3"/>
+      <stop offset="45%" stop-color="#FACC15"/>
+      <stop offset="100%" stop-color="#CA8A04"/>
+    </linearGradient>
+  </defs>
+  <path d="M16 88v14c0 7.7 15.2 14 34 14s34-6.3 34-14V88c0 7.7-15.2 14-34 14s-34-6.3-34-14z" fill="url(#coinSide)" stroke="#78350F" stroke-width="3"/>
+  <path d="M16 70v14c0 7.7 15.2 14 34 14s34-6.3 34-14V70c0 7.7-15.2 14-34 14s-34-6.3-34-14z" fill="url(#coinSide)" stroke="#78350F" stroke-width="3"/>
+  <path d="M16 52v14c0 7.7 15.2 14 34 14s34-6.3 34-14V52c0 7.7-15.2 14-34 14s-34-6.3-34-14z" fill="url(#coinSide)" stroke="#78350F" stroke-width="3"/>
+  <path d="M16 34v14c0 7.7 15.2 14 34 14s34-6.3 34-14V34c0 7.7-15.2 14-34 14s-34-6.3-34-14z" fill="url(#coinSide)" stroke="#78350F" stroke-width="3"/>
+  <ellipse cx="50" cy="34" rx="34" ry="14" fill="url(#coinTop)" stroke="#78350F" stroke-width="3"/>
+  <ellipse cx="50" cy="34" rx="24" ry="9" fill="none" stroke="#FEF08A" stroke-width="2.5"/>
+  <path d="M52 94v13c0 7.2 13.9 13 31 13s31-5.8 31-13V94c0 7.2-13.9 13-31 13s-31-5.8-31-13z" fill="url(#coinSide)" stroke="#78350F" stroke-width="3"/>
+  <path d="M52 77v13c0 7.2 13.9 13 31 13s31-5.8 31-13V77c0 7.2-13.9 13-31 13s-31-5.8-31-13z" fill="url(#coinSide)" stroke="#78350F" stroke-width="3"/>
+  <ellipse cx="83" cy="77" rx="31" ry="13" fill="url(#coinTop)" stroke="#78350F" stroke-width="3"/>
+  <ellipse cx="83" cy="77" rx="21" ry="8" fill="none" stroke="#FEF08A" stroke-width="2.5"/>
+</svg>
