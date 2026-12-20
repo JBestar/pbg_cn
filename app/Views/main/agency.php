@@ -16,6 +16,7 @@
                     <th><?= lang('Admin.th_store_id') ?></th>
                     <th><?= lang('Admin.th_name') ?></th>
                     <th><?= lang('Admin.th_password') ?></th>
+                    <th><?= lang('Admin.th_rate_pct') ?></th>
                     <th><?= lang('Admin.money_hold') ?></th>
                     <th><?= lang('Admin.point_hold') ?></th>
                     <th><?= lang('Admin.th_bet') ?></th>
@@ -111,7 +112,7 @@ window.ADMIN_I18N.level_store = <?= json_encode(lang('Admin.menu_agency'), JSON_
 </script>
 
 <?php if($_ENV['CI_ENVIRONMENT'] == ENV_PRODUCTION) :?>
-    <script src="/assets/js/agency.js?v=12"></script>
+    <script src="/assets/js/agency.js?v=14"></script>
 <?php else :?>
     <script src="/assets/js/agency.js?v=<?=time();?>"></script>
 <?php endif ?>

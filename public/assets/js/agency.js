@@ -18,6 +18,13 @@ function displayPwd(p) {
     return p;
 }
 
+/** Keep stored rate text so decimals stay as saved (e.g. 2.5, 1.25). */
+function displayRate(v) {
+    if (v == null || v === '') return '0';
+    var s = String(v).trim();
+    return s === '' ? '0' : s;
+}
+
 function escAttr(s) {
     return String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
 }
@@ -232,6 +239,7 @@ function showPage(arrInfo) {
         tHtml += '<td class="tdDate store-uid-cell">' + uidTreeHtml(item, isOpen, searching) + '</td>';
         tHtml += '<td class="tdDate">' + escHtml(r.mb_nickname) + '</td>';
         tHtml += '<td class="tdDate">' + displayPwd(r.mb_pwd) + '</td>';
+        tHtml += '<td class="tdDate">' + displayRate(r.mb_game_pb_ratio) + ' %</td>';
         tHtml += '<td class="tdMoney">' + (parseInt(r.mb_money, 10) || 0).toLocaleString() + '</td>';
         tHtml += '<td class="tdMoney">' + fmtPoint(r.mb_point) + '</td>';
         tHtml += '<td class="tdMoney">' + bet.toLocaleString() + '</td>';

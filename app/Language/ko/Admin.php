@@ -103,6 +103,7 @@ return [
     'th_bet' => '배팅',
     'th_win' => '당첨',
     'th_fee_pct' => '수수료',
+    'th_rate_pct' => '요율',
     'th_store_cnt' => '매장수',
     'th_charge_recall' => '충전/회수',
     'th_edit' => '수정',

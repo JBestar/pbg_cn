@@ -103,6 +103,7 @@ return [
     'th_bet' => '投注',
     'th_win' => '中奖',
     'th_fee_pct' => '手续费',
+    'th_rate_pct' => '费率',
     'th_store_cnt' => '门店数',
     'th_charge_recall' => '充值/回收',
     'th_edit' => '修改',
