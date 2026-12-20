@@ -1112,10 +1112,6 @@ var html = ''
 
   function betsAllResultHtml(r) {
     var st = parseInt(r && r.state, 10) || 0;
-    if ((st === 2 || st === 3) && I18N().resultMarkHtml) {
-      var mark = I18N().resultMarkHtml(r.mode, r.result);
-      if (mark) return '<span class="m-bets-pick-inner">' + mark + '</span>';
-    }
     if (st === 3) return svgResultIco('win');
     if (st === 2) return svgResultIco('lose');
     if (st === 1) return svgResultIco('wait');
