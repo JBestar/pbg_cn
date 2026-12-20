@@ -628,10 +628,11 @@ class MoneyHist_Model extends Model {
                 'point' => [POINTCHANGE_EXCHANGE],
             ];
         }
+        // 매장: 신청 승인 충전/환전 + 직접 알충전/회수 + 포인트전환
         return [
-            'types' => [MONEYCHANGE_PRESENT, MONEYCHANGE_RECOVERY, POINTCHANGE_EXCHANGE],
-            'charge' => [MONEYCHANGE_PRESENT],
-            'exchange' => [MONEYCHANGE_RECOVERY],
+            'types' => [MONEYCHANGE_CHARGE, MONEYCHANGE_EXCHANGE, MONEYCHANGE_PRESENT, MONEYCHANGE_RECOVERY, POINTCHANGE_EXCHANGE],
+            'charge' => [MONEYCHANGE_CHARGE, MONEYCHANGE_PRESENT],
+            'exchange' => [MONEYCHANGE_EXCHANGE, MONEYCHANGE_RECOVERY],
             'point' => [POINTCHANGE_EXCHANGE],
         ];
     }
