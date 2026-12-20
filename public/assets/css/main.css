@@ -1041,8 +1041,11 @@ button.btn_search.btn_icon {
 .default_table tbody tr.m-bets-row--nb td { background: var(--lane-nb-bg); color: #1a2744; }
 .default_table tbody tr.m-bets-sep td { border-top: 2px solid rgba(47, 127, 224, 0.28); }
 .bet-hist-table th,
-.bet-hist-table td { white-space: nowrap; }
-.bet-hist-table td.tdMoney { text-align: right; }
+.bet-hist-table td,
+.bet-hist-table td.tdMoney {
+    white-space: nowrap;
+    text-align: center;
+}
 
 .spanUnOverRed {
     padding: 3px 10px 3px 10px;

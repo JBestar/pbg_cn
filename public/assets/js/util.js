@@ -524,12 +524,6 @@ function betResultBadgeHtml(kind) {
 /** 관리자 bet_state: 0대기 1낙첨 2당첨 3취소 */
 function getBetHistResultHtml(row) {
     var st = parseInt(row && row.bet_state, 10);
-    if (st === 1 || st === 2) {
-        var mark = getBetResultMarkHtml(row.bet_mode, betResultString(row));
-        if (mark) {
-            return '<span class="m-bets-pick-inner">' + mark + '</span>';
-        }
-    }
     if (st === 2) return betResultBadgeHtml('win');
     if (st === 1) return betResultBadgeHtml('lose');
     if (st === 0) return betResultBadgeHtml('wait');

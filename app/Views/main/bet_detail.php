@@ -6,12 +6,12 @@
     <title><?= lang('Admin.title_bet_detail') ?></title>
     <link rel="stylesheet" href="/assets/css/lib/jquery-ui.css">
     <link rel="stylesheet" href="/assets/css/lib/all.css">
-    <link rel="stylesheet" href="/assets/css/main.css?v=27">
+    <link rel="stylesheet" href="/assets/css/main.css?v=28">
     <link rel="stylesheet" href="/assets/css/button1.css">
     <script src="/assets/js/lib/jquery-1.12.4.min.js"></script>
     <script src="/assets/js/lib/jquery-ui-1.12.1.min.js"></script>
     <script src="/assets/js/lib/fontawesome.js"></script>
-    <script src="/assets/js/util.js?v=12"></script>
+    <script src="/assets/js/util.js?v=13"></script>
     <script>
     window.ADMIN_I18N = {
         mark_p: <?= json_encode(lang('Admin.mark_p'), JSON_UNESCAPED_UNICODE) ?>,
