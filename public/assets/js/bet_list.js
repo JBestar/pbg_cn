@@ -56,7 +56,7 @@ function openBetDetail(uid) {
     var url = '/Main/bet_detail?uid=' + encodeURIComponent(uid)
         + '&start=' + encodeURIComponent(start)
         + '&end=' + encodeURIComponent(end);
-    window.open(url, 'betDetail_' + uid, 'width=1100,height=720,scrollbars=yes,resizable=yes');
+    window.open(url, 'betDetail_' + uid, 'width=1280,height=760,scrollbars=yes,resizable=yes');
 }
 
 function reqPage() {

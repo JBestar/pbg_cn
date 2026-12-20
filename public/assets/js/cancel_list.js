@@ -38,14 +38,20 @@ function showPage(arrInfo) {
     var tHtml = '';
     if (arrInfo != null) {
         var no = 1;
+        var prevRound = null;
         for (var idx in arrInfo) {
             var r = arrInfo[idx];
+            var round = r.bet_round_no || r.bet_round_fid || '';
             var betHtml = (typeof getBetTypeHtml === 'function')
                 ? getBetTypeHtml(r.bet_mode)
                 : esc(r.bet_mode);
-            tHtml += '<tr>';
+            var trCls = (typeof betHistRowClass === 'function') ? betHistRowClass(r.bet_mode) : '';
+            if (prevRound != null && String(prevRound) !== String(round)) {
+                trCls += ' m-bets-sep';
+            }
+            tHtml += '<tr class="' + trCls + '">';
             tHtml += '<td class="tdDate">' + (no++) + '</td>';
-            tHtml += '<td class="tdDate">' + esc(r.bet_round_no || r.bet_round_fid || '') + '</td>';
+            tHtml += '<td class="tdDate">' + esc(round) + '</td>';
             tHtml += '<td class="tdDate">' + esc(r.mb_uid) + '</td>';
             tHtml += '<td class="tdDate">' + esc(r.mb_nickname) + '</td>';
             tHtml += '<td class="tdDate">' + betHtml + '</td>';
@@ -53,6 +59,7 @@ function showPage(arrInfo) {
             tHtml += '<td class="tdDate">' + esc(r.bet_time) + '</td>';
             tHtml += '<td class="tdDate">' + esc(r.bet_cancel_time || '') + '</td>';
             tHtml += '</tr>';
+            prevRound = round;
         }
     }
     if (!tHtml) {

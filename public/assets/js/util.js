@@ -366,46 +366,188 @@ function getBetTypeTextOrg(type) {
     return String(plain).replace(/^\[/, '').replace(/\]\s*$/, '').trim();
 }
 
-function getBetTypeHtml(type) {
-    var t = parseInt(type);
-    var term = {
-        1: function () { return roomPartHtml('room1', true); },
-        2: function () { return roomPartHtml('room1', false); },
-        3: function () { return roomPartHtml('room2', true); },
-        4: function () { return roomPartHtml('room2', false); },
-        5: function () { return roomPartHtml('room1', true) + ' + ' + roomPartHtml('room2', true); },
-        6: function () { return roomPartHtml('room1', false) + ' + ' + roomPartHtml('room2', true); },
-        7: function () { return roomPartHtml('room1', true) + ' + ' + roomPartHtml('room2', false); },
-        8: function () { return roomPartHtml('room1', false) + ' + ' + roomPartHtml('room2', false); },
-        9: function () { return roomPartHtml('room3', true); },
-        10: function () { return roomPartHtml('room3', false); },
-        11: function () { return roomPartHtml('room4', true); },
-        12: function () { return roomPartHtml('room4', false); },
-        13: function () { return roomPartHtml('room3', true) + ' + ' + roomPartHtml('room4', true); },
-        14: function () { return roomPartHtml('room3', false) + ' + ' + roomPartHtml('room4', true); },
-        15: function () { return roomPartHtml('room3', true) + ' + ' + roomPartHtml('room4', false); },
-        16: function () { return roomPartHtml('room3', false) + ' + ' + roomPartHtml('room4', false); },
+function adminLangCode() {
+    return String((window.ADMIN_LOCALE || document.documentElement.getAttribute('lang') || 'ko')).toLowerCase().substr(0, 2);
+}
+
+function pickSideHtml(isP, text) {
+    return '<span class="' + (isP ? 'm-pick-p' : 'm-pick-b') + '">' + text + '</span>';
+}
+
+function pickPlusHtml() {
+    return '<span class="m-pick-plus">+</span>';
+}
+
+function pickWords() {
+    var lang = adminLangCode();
+    if (lang === 'zh') {
+        return {
+            odd: adminT('bet_odd', '单'),
+            even: adminT('bet_even', '双'),
+            under: adminT('bet_under', '小'),
+            over: adminT('bet_over', '大'),
+            blue: adminT('mark_p', '蓝'),
+            red: adminT('mark_b', '红')
+        };
+    }
+    if (lang === 'en') {
+        return {
+            odd: adminT('bet_odd', 'Odd'),
+            even: adminT('bet_even', 'Even'),
+            under: adminT('bet_under', 'Small'),
+            over: adminT('bet_over', 'Big')
+        };
+    }
+    return {
+        odd: adminT('bet_odd', '홀'),
+        even: adminT('bet_even', '짝'),
+        under: adminT('bet_under', '언더'),
+        over: adminT('bet_over', '오버')
     };
-    if (term[t]) return term[t]();
+}
+
+var PICK_KIND = {
+    1: 'odd', 2: 'even', 3: 'under', 4: 'over',
+    5: 'ou', 6: 'eu', 7: 'ob', 8: 'eb',
+    9: 'odd', 10: 'even', 11: 'under', 12: 'over',
+    13: 'ou', 14: 'eu', 15: 'ob', 16: 'eb'
+};
+
+var ZH_COMBO_BY_KIND = {
+    ou: ['blue', 'blue'],
+    eu: ['blue', 'red'],
+    ob: ['red', 'blue'],
+    eb: ['red', 'red']
+};
+
+/** 모바일 베팅내역과 같은 선택 표시: 홀/짝/언더/오버, 파랑·빨강 글자 */
+function getBetTypeHtml(type) {
+    var inner = getBetTypeHtmlInner(type);
+    if (!inner) return '';
+    return '<span class="m-bets-pick-inner">' + inner + '</span>';
+}
+
+function getBetTypeHtmlInner(type) {
+    var t = parseInt(type, 10) || 0;
     if (t >= 30 && t <= 39) {
-        return (betMarks().pb || '파워볼') + ' ' + (t - 30);
+        return String(t - 30);
     }
-    switch (t) {
-        case 0: return roomPartHtml('room3', true);
-        case 17: return roomPartHtml('room1', true);
-        case 18: return roomPartHtml('room1', false);
-        case 19: return roomPartHtml('room2', true);
-        case 20: return roomPartHtml('room2', false);
-        case 21: return roomPartHtml('room1', true) + ' + ' + roomPartHtml('room2', true);
-        case 22: return roomPartHtml('room1', false) + ' + ' + roomPartHtml('room2', true);
-        case 23: return roomPartHtml('room1', true) + ' + ' + roomPartHtml('room2', false);
-        case 24: return roomPartHtml('room1', false) + ' + ' + roomPartHtml('room2', false);
-        case 41: case 42: case 43: case 44: case 45:
-        case 46: case 47: case 48: case 49: case 50:
-            return (betMarks().power || '파워') + ' ' + (t - 41);
-        default:
-            return getBetTypeTextOrg(t);
+    var kind = PICK_KIND[t];
+    if (!kind) {
+        var legacy = { 0: 9, 17: 1, 18: 2, 19: 3, 20: 4, 21: 5, 22: 6, 23: 7, 24: 8 };
+        if (legacy[t]) {
+            return getBetTypeHtmlInner(legacy[t]);
+        }
+        return getBetTypeTextOrg(t);
     }
+    var w = pickWords();
+    if (adminLangCode() === 'zh' && ZH_COMBO_BY_KIND[kind]) {
+        var zh = ZH_COMBO_BY_KIND[kind];
+        var leftWord = zh[0] === 'blue' ? w.blue : w.red;
+        var rightWord = zh[1] === 'blue' ? w.blue : w.red;
+        return pickSideHtml(zh[0] === 'blue', leftWord) + pickPlusHtml() + pickSideHtml(zh[1] === 'blue', rightWord);
+    }
+    if (kind === 'odd') return pickSideHtml(true, w.odd);
+    if (kind === 'even') return pickSideHtml(false, w.even);
+    if (kind === 'under') return pickSideHtml(true, w.under);
+    if (kind === 'over') return pickSideHtml(false, w.over);
+    if (kind === 'ou') return pickSideHtml(true, w.odd) + pickPlusHtml() + pickSideHtml(true, w.under);
+    if (kind === 'eu') return pickSideHtml(false, w.even) + pickPlusHtml() + pickSideHtml(true, w.under);
+    if (kind === 'ob') return pickSideHtml(true, w.odd) + pickPlusHtml() + pickSideHtml(false, w.over);
+    return pickSideHtml(false, w.even) + pickPlusHtml() + pickSideHtml(false, w.over);
+}
+
+function betResultString(row) {
+    var s = String((row && row.bet_result) || '');
+    if (s.length >= 4) {
+        return s;
+    }
+    if (!row) {
+        return '';
+    }
+    return String(row.round_result_1 || '') + String(row.round_result_2 || '')
+        + String(row.round_result_3 || '') + String(row.round_result_4 || '');
+}
+
+/** 추첨이 끝난 줄은 실제 결과를 선택과 같은 말로 표시 */
+function getBetResultMarkHtml(mode, result) {
+    var t = parseInt(mode, 10) || 0;
+    var s = String(result || '');
+    if (s.length < 4) {
+        return '';
+    }
+    var parity = '';
+    var size = '';
+    var combo = false;
+    if (t === 1 || t === 2) parity = s.charAt(0);
+    else if (t === 3 || t === 4) size = s.charAt(1);
+    else if (t >= 5 && t <= 8) { parity = s.charAt(0); size = s.charAt(1); combo = true; }
+    else if (t === 9 || t === 10) parity = s.charAt(2);
+    else if (t === 11 || t === 12) size = s.charAt(3);
+    else if (t >= 13 && t <= 16) { parity = s.charAt(2); size = s.charAt(3); combo = true; }
+    else return '';
+    if (parity !== 'P' && parity !== 'B') parity = '';
+    if (size !== 'P' && size !== 'B') size = '';
+    var w = pickWords();
+    if (combo) {
+        if (!parity || !size) return '';
+        if (adminLangCode() === 'zh') {
+            return pickSideHtml(size === 'P', size === 'P' ? w.blue : w.red)
+                + pickPlusHtml()
+                + pickSideHtml(parity === 'P', parity === 'P' ? w.blue : w.red);
+        }
+        var left = parity === 'P' ? pickSideHtml(true, w.odd) : pickSideHtml(false, w.even);
+        var right = size === 'P' ? pickSideHtml(true, w.under) : pickSideHtml(false, w.over);
+        return left + pickPlusHtml() + right;
+    }
+    if (parity) return parity === 'P' ? pickSideHtml(true, w.odd) : pickSideHtml(false, w.even);
+    if (size) return size === 'P' ? pickSideHtml(true, w.under) : pickSideHtml(false, w.over);
+    return '';
+}
+
+function betResultBadgeHtml(kind) {
+    var cls = 'm-bets-res m-bets-res--wait';
+    var label = adminT('bet_waiting', '대기');
+    if (kind === 'win') {
+        cls = 'm-bets-res m-bets-res--win';
+        label = adminT('bet_win', '당첨');
+    } else if (kind === 'lose') {
+        cls = 'm-bets-res m-bets-res--lose';
+        label = adminT('bet_lose', '미당첨');
+    } else if (kind === 'cancel') {
+        cls = 'm-bets-res m-bets-res--cancel';
+        label = adminT('bet_cancel', '취소');
+    }
+    return '<span class="' + cls + '">' + label + '</span>';
+}
+
+/** 관리자 bet_state: 0대기 1낙첨 2당첨 3취소 */
+function getBetHistResultHtml(row) {
+    var st = parseInt(row && row.bet_state, 10);
+    if (st === 1 || st === 2) {
+        var mark = getBetResultMarkHtml(row.bet_mode, betResultString(row));
+        if (mark) {
+            return '<span class="m-bets-pick-inner">' + mark + '</span>';
+        }
+    }
+    if (st === 2) return betResultBadgeHtml('win');
+    if (st === 1) return betResultBadgeHtml('lose');
+    if (st === 0) return betResultBadgeHtml('wait');
+    if (st === 3) return betResultBadgeHtml('cancel');
+    return '-';
+}
+
+function betHistRowClass(mode) {
+    var m = parseInt(mode, 10) || 0;
+    if (m >= 9 && m <= 16) return 'm-bets-row--nb';
+    if ((m >= 1 && m <= 8) || (m >= 30 && m <= 39)) return 'm-bets-row--pb';
+    return 'm-bets-row--pb';
+}
+
+function fmtBetRatio(v) {
+    var n = Number(v);
+    if (!(n > 0)) return '-';
+    return (Math.round(n * 100) / 100).toFixed(2);
 }
 
 function getResultWin(status, no, bLast) {

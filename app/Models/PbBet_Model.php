@@ -98,6 +98,8 @@ class PbBet_Model extends Model {
         $o->bet_win_money = (float)$row['win_amount'];
         $o->bet_before_money = (float)$row['before_money'];
         $o->bet_after_money = (float)$row['after_money'];
+        $o->bet_result = isset($row['result']) ? (string)$row['result'] : '';
+        $o->bet_empl_point = isset($row['empl_point']) ? (float)$row['empl_point'] : 0;
         $o->mb_uid = $row['mb_uid'];
         $o->mb_nickname = isset($row['mb_nickname']) ? $row['mb_nickname'] : '';
         $o->mb_point = isset($row['mb_point']) ? (float)$row['mb_point'] : 0;

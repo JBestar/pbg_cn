@@ -994,6 +994,56 @@ button.btn_search.btn_icon {
         0 1px 2px rgba(0, 0, 0, 0.2);
 }
 
+/* Mobile bet-history pick / result / lane colors */
+:root {
+    --lane-pb-bg: linear-gradient(180deg, #e8f4ff 0%, #ffffff 45%, #9ec8f5 100%);
+    --lane-nb-bg: linear-gradient(180deg, #ffe8e8 0%, #f8e5e5 45%, #edb1b1 100%);
+    --pick-p: #0014ff;
+    --pick-b: #ff0000;
+    --pick-plus: #111;
+}
+.m-pick-p { color: var(--pick-p); font-weight: 900; }
+.m-pick-b { color: var(--pick-b); font-weight: 900; }
+.m-pick-plus { color: var(--pick-plus); font-weight: 900; }
+.m-bets-pick-inner {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0 2px;
+    white-space: nowrap;
+}
+.m-bets-res {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 48px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 4px;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1;
+    white-space: nowrap;
+}
+.m-bets-res--win { background: #22A06B; }
+.m-bets-res--lose { background: #E53935; }
+.m-bets-res--wait { background: #8A93A3; }
+.m-bets-res--cancel { background: #E6B800; }
+.default_table tbody tr.m-bets-row--pb,
+.default_table tbody tr.m-bets-row--nb,
+.default_table tbody tr.m-bets-row--pb:nth-child(even),
+.default_table tbody tr.m-bets-row--nb:nth-child(even) {
+    background: transparent;
+}
+.default_table tbody tr.m-bets-row--pb td { background: var(--lane-pb-bg); color: #1a2744; }
+.default_table tbody tr.m-bets-row--nb td { background: var(--lane-nb-bg); color: #1a2744; }
+.default_table tbody tr.m-bets-sep td { border-top: 2px solid rgba(47, 127, 224, 0.28); }
+.bet-hist-table th,
+.bet-hist-table td { white-space: nowrap; }
+.bet-hist-table td.tdMoney { text-align: right; }
+
 .spanUnOverRed {
     padding: 3px 10px 3px 10px;
     background-color: #cb251d;

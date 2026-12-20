@@ -13,7 +13,7 @@
         <link rel="stylesheet" href="/assets/css/lib/jquery-ui.css">
         <link rel="stylesheet" href="/assets/css/lib/all.css">
 
-        <link rel="stylesheet" href="/assets/css/main.css?v=25">
+        <link rel="stylesheet" href="/assets/css/main.css?v=27">
         <link rel="stylesheet" href="/assets/css/button1.css">
         <link rel="stylesheet" href="/assets/css/button2.css">
         <link rel="stylesheet" href="/assets/css/simplePagination.css">        
@@ -28,7 +28,7 @@
         <script src="/assets/js/lib/sweetalert2.min.js"></script> -->
         <script src="/assets/js/lib/sweetalert2.all.min.js"></script>
 
-        <script src="/assets/js/util.js?v=10"></script>
+        <script src="/assets/js/util.js?v=12"></script>
         <script src="/assets/js/header.js?v=8"></script>
         <script src="/assets/js/window.js"></script>
         <script>
@@ -60,6 +60,11 @@
             bet_lose: <?= json_encode(lang('Admin.bet_lose'), JSON_UNESCAPED_UNICODE) ?>,
             bet_win: <?= json_encode(lang('Admin.bet_win'), JSON_UNESCAPED_UNICODE) ?>,
             bet_void: <?= json_encode(lang('Admin.bet_void'), JSON_UNESCAPED_UNICODE) ?>,
+            bet_cancel: <?= json_encode(lang('Admin.bet_cancel'), JSON_UNESCAPED_UNICODE) ?>,
+            bet_odd: <?= json_encode(lang('Admin.bet_odd'), JSON_UNESCAPED_UNICODE) ?>,
+            bet_even: <?= json_encode(lang('Admin.bet_even'), JSON_UNESCAPED_UNICODE) ?>,
+            bet_under: <?= json_encode(lang('Admin.bet_under'), JSON_UNESCAPED_UNICODE) ?>,
+            bet_over: <?= json_encode(lang('Admin.bet_over'), JSON_UNESCAPED_UNICODE) ?>,
             th_detail_view: <?= json_encode(lang('Admin.th_detail_view'), JSON_UNESCAPED_UNICODE) ?>,
             btn_ok: <?= json_encode(lang('Admin.btn_ok'), JSON_UNESCAPED_UNICODE) ?>,
             btn_cancel: <?= json_encode(lang('Admin.btn_cancel'), JSON_UNESCAPED_UNICODE) ?>,
