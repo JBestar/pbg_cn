@@ -738,7 +738,7 @@ function api_bet()
             $sh->close();
         }
 
-        pbg_money_log($machineId, $betId, 1, -$amount, $bal, $after, 'bet', $fid, $mbUid);
+        pbg_money_log($machineId, $betId, PBG_MONEYCHANGE_BET, -$amount, $bal, $after, 'bet', $fid, $mbUid);
         $db->commit();
 
         pbg_settle_pending();
@@ -869,7 +869,7 @@ function api_cancel()
             $updBet->bind_param('i', $bid);
             $updBet->execute();
             $updBet->close();
-            pbg_money_log((int)$bet['machine_id'], $bid, 3, $amt, $before, $bal, 'cancel', $fid, $mbUid);
+            pbg_money_log((int)$bet['machine_id'], $bid, PBG_MONEYCHANGE_CANCEL, $amt, $before, $bal, 'cancel', $fid, $mbUid);
             $refunded += $amt;
         }
 
@@ -1688,7 +1688,7 @@ function pbg_settle_round($round, $cls)
                     $um->bind_param('di', $after, $mbFid);
                     $um->execute();
                     $um->close();
-                    pbg_money_log((int)$row['machine_id'], $bid, 2, $winMoney, $bal, $after, 'win', $mbFid, $mbUid);
+                    pbg_money_log((int)$row['machine_id'], $bid, PBG_MONEYCHANGE_WIN, $winMoney, $bal, $after, 'win', $mbFid, $mbUid);
                 } else {
                     $mid = (int)$row['machine_id'];
                     $lock = pbg_prepare($db, 'SELECT balance FROM machines WHERE id=? FOR UPDATE');
@@ -1705,7 +1705,7 @@ function pbg_settle_round($round, $cls)
                     $um->bind_param('di', $after, $mid);
                     $um->execute();
                     $um->close();
-                    pbg_money_log($mid, $bid, 2, $winMoney, $bal, $after, 'win');
+                    pbg_money_log($mid, $bid, PBG_MONEYCHANGE_WIN, $winMoney, $bal, $after, 'win');
                 }
             }
 

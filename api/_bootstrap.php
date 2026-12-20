@@ -485,12 +485,38 @@ function pbg_current_round_info()
     ];
 }
 
+/** Admin MONEYCHANGE_BET / WIN / CANCEL. Game logs used 1/2/3, which collide with charge/exchange/present. */
+if (!defined('PBG_MONEYCHANGE_BET')) {
+    define('PBG_MONEYCHANGE_BET', 5);
+}
+if (!defined('PBG_MONEYCHANGE_WIN')) {
+    define('PBG_MONEYCHANGE_WIN', 6);
+}
+if (!defined('PBG_MONEYCHANGE_CANCEL')) {
+    define('PBG_MONEYCHANGE_CANCEL', 7);
+}
+
+function pbg_money_history_type($type)
+{
+    $type = (int)$type;
+    if ($type === 1) {
+        return PBG_MONEYCHANGE_BET;
+    }
+    if ($type === 2) {
+        return PBG_MONEYCHANGE_WIN;
+    }
+    if ($type === 3) {
+        return PBG_MONEYCHANGE_CANCEL;
+    }
+    return $type;
+}
+
 function pbg_money_log($machineId, $betId, $type, $amount, $before, $after, $memo = '', $mbFid = 0, $mbUid = '')
 {
     $db = pbg_db();
     $machineId = (int)$machineId;
     $betId = (int)$betId;
-    $type = (int)$type;
+    $type = pbg_money_history_type($type);
     $mbFid = (int)$mbFid;
     $mbUid = (string)$mbUid;
     $stmt = $db->prepare('INSERT INTO money_log (mb_fid, mb_uid, machine_id, bet_id, change_type, amount, before_money, after_money, memo) VALUES (?,?,?,?,?,?,?,?,?)');

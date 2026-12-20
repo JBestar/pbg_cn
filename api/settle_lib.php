@@ -92,7 +92,7 @@ function pbg_settle_round_lib($round, $cls)
                     $um->bind_param('di', $after, $mbFid);
                     $um->execute();
                     $um->close();
-                    pbg_money_log((int)$row['machine_id'], $bid, 2, $winMoney, $bal, $after, 'win', $mbFid, $mbUid);
+                    pbg_money_log((int)$row['machine_id'], $bid, PBG_MONEYCHANGE_WIN, $winMoney, $bal, $after, 'win', $mbFid, $mbUid);
                 } else {
                     $mid = (int)$row['machine_id'];
                     $lock = pbg_prepare($db, 'SELECT balance FROM machines WHERE id=? FOR UPDATE');
@@ -109,7 +109,7 @@ function pbg_settle_round_lib($round, $cls)
                     $um->bind_param('di', $after, $mid);
                     $um->execute();
                     $um->close();
-                    pbg_money_log($mid, $bid, 2, $winMoney, $bal, $after, 'win');
+                    pbg_money_log($mid, $bid, PBG_MONEYCHANGE_WIN, $winMoney, $bal, $after, 'win');
                 }
             }
 
