@@ -126,3 +126,4 @@ nb-configuration.xml
 /phpunit*.xml
 
 public/download/captcha/*
+/logs/*
