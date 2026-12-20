@@ -774,6 +774,23 @@ button.btn_search.btn_icon {
     transform: translateY(1px);
 }
 
+/* Search-bar text buttons: same height as search icon (30px) */
+.divSearch button.btn_red,
+.divSearch button.btn_blue,
+.divSearch button.btn_search:not(.btn_icon),
+.divSearch .btn_reg {
+    height: 30px !important;
+    min-height: 30px !important;
+    line-height: 28px;
+    padding: 0 12px !important;
+    box-sizing: border-box;
+    vertical-align: middle;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+}
+
 /* Table action buttons: same height as trash/icon buttons (30px) */
 .default_table tbody td button,
 .default_table tbody td .btn_blue,

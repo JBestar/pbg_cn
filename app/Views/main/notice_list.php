@@ -28,7 +28,7 @@
                onfocus="this.type='date'" onblur="if(!this.value)this.type='text'">
         &nbsp;&nbsp;&nbsp;<?= lang('Admin.th_title') ?> : <input type="text" id="inputNoticeTitle" name="inputNoticeTitle" class="inputDate" value="">
         &nbsp;&nbsp;<button type="button" class="btn_search btn_icon" onclick="reqSearch();" title="<?= lang('Admin.btn_search') ?>" aria-label="<?= lang('Admin.btn_search') ?>"><i class="fas fa-search"></i></button>
-        <button type="button" class="btn_blue" style="float:right; margin-right:10px; padding:5px 14px; white-space:nowrap;" onclick="showWriteNotice();"><?= lang('Admin.btn_write_notice') ?></button>
+        <button type="button" class="btn_blue" style="float:right; margin-right:10px; white-space:nowrap;" onclick="showWriteNotice();"><?= lang('Admin.btn_write_notice') ?></button>
     </div>
     <div class="divList">
         <table class="default_table">

@@ -24,7 +24,7 @@
                    onfocus="this.type='date'" onblur="if(!this.value)this.type='text'">
 			&nbsp;&nbsp;&nbsp;<?= lang('Admin.label_uid') ?> : <input type="text" id="inputUserID" name="inputUserID" class="inputDate" value="">
 			&nbsp;&nbsp;<button type="button" class="btn_search btn_icon" onclick="reqSearch();" title="<?= lang('Admin.btn_search') ?>" aria-label="<?= lang('Admin.btn_search') ?>"><i class="fas fa-search"></i></button>
-            <button class="btn_blue" style="float:right; margin-right:10px; padding:5px 14px; white-space:nowrap;" onclick="showEditMemo();"><?= lang('Admin.btn_send_memo') ?></button>
+            <button class="btn_blue" style="float:right; margin-right:10px; white-space:nowrap;" onclick="showEditMemo();"><?= lang('Admin.btn_send_memo') ?></button>
 	</div>
     <div class="divList">
 		<table class="default_table">
