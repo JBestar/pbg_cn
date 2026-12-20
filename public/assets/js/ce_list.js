@@ -148,6 +148,7 @@ function showPage(arrInfo) {
     tHtml += '</tr>';
 
     $('#tbodyList').html(tHtml);
+    if (typeof fitPhoneListTables === 'function') fitPhoneListTables();
 }
 
 function openCeDetail(uid) {

@@ -556,8 +556,9 @@ a:active {
     max-width: none;
 }
 
-/* Desktop: whole menu fits in one screen; content area scrolls instead of the page */
-@media (min-width: 769px) {
+/* Desktop: whole menu fits in one screen; content area scrolls instead of the page.
+   Phone landscape is short, so keep the drawer layout there. */
+@media (min-width: 769px) and (min-height: 541px) {
     .admin-app {
         height: 100vh;
         height: 100dvh;
@@ -1157,5 +1158,113 @@ body.lang-en .bw-lms { min-width: 3.2em; }
     }
     .admin-account-wrap .default_table {
         min-width: 720px;
+    }
+}
+
+/* Phone landscape: same drawer menu as portrait so content can use the full width */
+@media (orientation: landscape) and (max-height: 540px) {
+    .admin-menu-btn {
+        display: inline-flex;
+    }
+    .admin-topbar {
+        padding: 4px 8px;
+        gap: 6px 8px;
+    }
+    .admin-topbar-ip {
+        display: none;
+    }
+    .admin-nav-overlay {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.45);
+        z-index: 1190;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+    body.admin-menu-open .admin-nav-overlay {
+        opacity: 1;
+        visibility: visible;
+    }
+    .admin-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(280px, 86vw);
+        z-index: 1200;
+        transform: translateX(-105%);
+        transition: transform 0.22s ease;
+        box-shadow: 2px 0 12px rgba(0, 0, 0, 0.35);
+        padding-top: 8px;
+        display: block;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+    body.admin-menu-open .admin-sidebar {
+        transform: translateX(0);
+    }
+    body.admin-menu-open {
+        overflow: hidden;
+    }
+    .admin-app {
+        height: auto;
+        min-height: 100vh;
+        min-height: 100dvh;
+        overflow: visible;
+    }
+    .divContent {
+        width: 100%;
+        padding-bottom: 12px;
+    }
+    .divList {
+        width: calc(100% - 10px);
+        margin: 5px;
+    }
+}
+
+/* 5 list pages: portrait keeps horizontal scroll; landscape fills the screen width */
+@media (orientation: landscape) and (max-height: 540px) {
+    .divList.fit-phone-list {
+        width: calc(100% - 6px);
+        margin: 4px 3px;
+        overflow-x: hidden;
+    }
+    .divList.fit-phone-list .default_table {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        font-size: var(--fit-font, 12px);
+    }
+    .divList.fit-phone-list .default_table th,
+    .divList.fit-phone-list .default_table td,
+    .divList.fit-phone-list .tdMoney {
+        padding: 6px 4px;
+    }
+    .divList.fit-phone-list .default_table thead th {
+        white-space: normal;
+        letter-spacing: 0;
+        font-size: var(--fit-font, 12px);
+        line-height: 1.25;
+        padding: 6px 4px;
+    }
+    .divList.fit-phone-list .default_table td {
+        white-space: nowrap;
+        font-size: var(--fit-font, 12px);
+    }
+    .divList.fit-phone-list .btn-detail-view,
+    .divList.fit-phone-list .btn-ce-confirm {
+        padding-left: 8px;
+        padding-right: 8px;
+        font-size: 12px;
+        height: 28px;
+        line-height: 26px;
+        min-height: 28px;
+    }
+    .divList.fit-phone-list.is-land-wrap .default_table th,
+    .divList.fit-phone-list.is-land-wrap .default_table td,
+    .divList.fit-phone-list.is-land-wrap .default_table.nowrap_table td {
+        white-space: normal;
     }
 }

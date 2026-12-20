@@ -59,4 +59,5 @@ function showPage(arrInfo) {
         tHtml = '<tr><td colspan="8">-</td></tr>';
     }
     $('#tbodyList').html(tHtml);
+    if (typeof fitPhoneListTables === 'function') fitPhoneListTables();
 }

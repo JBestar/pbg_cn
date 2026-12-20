@@ -9,7 +9,7 @@
         &nbsp;&nbsp;<button type="button" class="btn_search btn_icon" onclick="reqSearch();" title="<?= lang('Admin.btn_search') ?>" aria-label="<?= lang('Admin.btn_search') ?>"><i class="fas fa-search"></i></button>
 	</div>
 
-    <div class="divList">
+    <div class="divList fit-phone-list">
 		<table class="default_table">
 			<thead>
                 <tr>

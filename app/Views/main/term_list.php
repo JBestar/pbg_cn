@@ -23,7 +23,7 @@
     </div>
 
 
-    <div class="divList">
+    <div class="divList fit-phone-list">
         <table class="default_table">
             <thead>
                 <tr>

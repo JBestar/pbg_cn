@@ -13,7 +13,88 @@ $(document).ready(function() {
     $(document).on('keydown', function (e) {
         if (e.key === 'Escape') closeAdminMenu();
     });
+
+    bindPhoneListFit();
 });
+
+
+/** Phone landscape: short height and wider than tall. */
+function isPhoneLandscape() {
+    if (window.matchMedia) {
+        return window.matchMedia('(orientation: landscape) and (max-height: 540px)').matches;
+    }
+    return window.innerWidth > window.innerHeight && window.innerHeight <= 540;
+}
+
+function resetPhoneListFit(list, table) {
+    list.classList.remove('is-land-wrap');
+    list.style.overflowX = '';
+    list.style.removeProperty('--fit-font');
+    table.style.width = '';
+    table.style.minWidth = '';
+    table.style.maxWidth = '';
+    table.style.fontSize = '';
+}
+
+/**
+ * 기간별내역 / 충환전 / 베팅내역 / 취소내역:
+ * portrait keeps horizontal scroll; landscape measures the list width and fills it.
+ */
+function fitPhoneListTables() {
+    var lists = document.querySelectorAll('.divList.fit-phone-list');
+    if (!lists.length) return;
+
+    var landscape = isPhoneLandscape();
+    for (var i = 0; i < lists.length; i++) {
+        var list = lists[i];
+        var table = list.querySelector('table.default_table');
+        if (!table) continue;
+
+        resetPhoneListFit(list, table);
+        if (!landscape) continue;
+
+        var avail = list.clientWidth;
+        if (avail <= 0) continue;
+
+        list.style.overflowX = 'hidden';
+        table.style.width = avail + 'px';
+        table.style.minWidth = '0';
+        table.style.maxWidth = avail + 'px';
+
+        var size = 12;
+        var guard = 0;
+        list.style.setProperty('--fit-font', size + 'px');
+        while (table.scrollWidth > avail + 1 && size > 10 && guard < 8) {
+            size -= 0.5;
+            guard++;
+            list.style.setProperty('--fit-font', size + 'px');
+        }
+        if (table.scrollWidth > avail + 1) {
+            list.classList.add('is-land-wrap');
+        }
+    }
+}
+window.fitPhoneListTables = fitPhoneListTables;
+
+function bindPhoneListFit() {
+    if (!document.querySelector('.divList.fit-phone-list')) return;
+
+    var timer = null;
+    function scheduleFit(closeMenu) {
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(function () {
+            if (closeMenu) closeAdminMenu();
+            fitPhoneListTables();
+        }, 80);
+    }
+
+    fitPhoneListTables();
+    window.addEventListener('resize', function () { scheduleFit(false); });
+    window.addEventListener('orientationchange', function () { scheduleFit(true); });
+    if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', function () { scheduleFit(false); });
+    }
+}
 
 
 function clickMenu(menuPage) {

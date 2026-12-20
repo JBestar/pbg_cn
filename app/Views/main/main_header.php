@@ -13,7 +13,7 @@
         <link rel="stylesheet" href="/assets/css/lib/jquery-ui.css">
         <link rel="stylesheet" href="/assets/css/lib/all.css">
 
-        <link rel="stylesheet" href="/assets/css/main.css?v=23">
+        <link rel="stylesheet" href="/assets/css/main.css?v=24">
         <link rel="stylesheet" href="/assets/css/button1.css">
         <link rel="stylesheet" href="/assets/css/button2.css">
         <link rel="stylesheet" href="/assets/css/simplePagination.css">        
@@ -29,7 +29,7 @@
         <script src="/assets/js/lib/sweetalert2.all.min.js"></script>
 
         <script src="/assets/js/util.js?v=10"></script>
-        <script src="/assets/js/header.js?v=7"></script>
+        <script src="/assets/js/header.js?v=8"></script>
         <script src="/assets/js/window.js"></script>
         <script>
         window.ADMIN_I18N = {

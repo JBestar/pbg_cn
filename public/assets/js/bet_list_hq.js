@@ -98,6 +98,7 @@ function showPage(arrInfo, roleLabel) {
         }
     }
     $('#tbodyList').html(tHtml);
+    if (typeof fitPhoneListTables === 'function') fitPhoneListTables();
 }
 
 function reqPage() {

@@ -37,6 +37,7 @@ function showPage(arrInfo) {
         }
     }
     $('#tbodyList').html(tHtml);
+    if (typeof fitPhoneListTables === 'function') fitPhoneListTables();
 }
 
 function esc(s) {
