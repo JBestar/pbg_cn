@@ -148,16 +148,18 @@ function showAnswerQna(idx) {
         return;
     }
     $('#qnaId').val(mArrNotice[idx].notice_fid);
-    $('#qnaSenderId').val(mArrNotice[idx].notice_send_uid);
-    $('#qnaTitle').val(mArrNotice[idx].notice_title);
-    $('#qnaContent').val(mArrNotice[idx].notice_content);
-    $('#qnaAnswer').val(mArrNotice[idx].notice_answer);
+    $('#qnaSenderId').text(mArrNotice[idx].notice_send_uid || '');
+    $('#qnaTitle').text(mArrNotice[idx].notice_title || '');
+    $('#qnaContent').text(mArrNotice[idx].notice_content || '');
+    $('#qnaAnswer').val(mArrNotice[idx].notice_answer || '');
 
-    $('#divAnswerQna').show();
+    $('#divAnswerQnaOverlay').show();
+    $('#divAnswerQna').css('display', 'flex');
 
 }
 
 function closeAnswerQna() {
+    $('#divAnswerQnaOverlay').hide();
     $('#divAnswerQna').hide();
 }
 
