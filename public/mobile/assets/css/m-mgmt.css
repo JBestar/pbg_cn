@@ -15,11 +15,21 @@
 
 /* Background on the scroll container stays put while content scrolls (no background-attachment: fixed, which iOS ignores) */
 .m-app-main.m-app-main--detail {
-  background: #050a1a url('../img/bg-mgmt-detail.jpg?v=1') center top / cover no-repeat;
+  background: #d4efff url('../img/bg-light-sky.png?v=1') center top / cover no-repeat;
 }
 
 .m-app-main.m-app-main--bets-light {
   background: #d4efff url('../img/bg-light-sky.png?v=1') center top / cover no-repeat;
+}
+/* CSS 파일 최상단에 한 번만 선언해 두면 모든 요소에 자동 적용됨 */
+html:lang(ko), body:lang(ko) {
+  font-family: 'Pretendard', 'Inter', 'Noto Sans SC', 'Noto Sans TC', sans-serif;
+}
+html:lang(en), body:lang(en) {
+  font-family: 'Inter', 'Pretendard', 'Noto Sans SC', 'Noto Sans TC', sans-serif;
+}
+html:lang(zh-CN), html:lang(zh), body:lang(zh-CN), body:lang(zh) {
+  font-family: 'Noto Sans SC', 'Inter', 'Pretendard', 'Noto Sans TC', sans-serif;
 }
 
 .m-mgmt {
@@ -515,7 +525,7 @@
   border: 0;
   border-radius: 12px;
   font-family: inherit;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 800;
   cursor: pointer;
   color: #fff;
@@ -842,8 +852,12 @@
 }
 
 .m-charge-empty {
-  color: rgba(225, 236, 255, 0.8) !important;
-  padding: 16px 8px !important;
+  padding: 20px 8px;
+  text-align: center;
+  font-family: inherit; /* 공용 테이블의 언어별 서체 그대로 상속 */
+  font-size: inherit;   /* 공용 테이블의 높이 비례 폰트 크기 그대로 상속 */
+  font-weight: inherit; /* 공용 테이블의 본문 굵기 그대로 상속 */
+  color: inherit;       /* 공용 테이블의 글자 색상(#10243f) 그대로 상속 */
 }
 
 .m-charge-badge {
@@ -870,50 +884,98 @@
   color: #ff8a8a;
 }
 
-.m-point-have {
-  margin: 0 0 8px;
-  font-size: 15px;
-  font-weight: 800;
-  color: var(--m-label-color);
-  text-shadow: var(--m-text-outline);
-}
+/* =========================================================
+   포인트 전환 페이지 (#pointPageBody) 스타일 통일
+   ========================================================= */
 
-.m-point-have strong {
-  color: #ffe08a;
-  font-weight: 800;
-}
-
-.m-point-amount-wrap {
+/* 1. 신청포인트 캡슐 + 전액 버튼 가로 배치 행 */
+.m-point-input-row {
   display: flex;
-  gap: 8px;
-  align-items: stretch;
-  min-width: 0;
+  align-items: center;
+  gap: 6px;
 }
 
-.m-point-amount-wrap .m-charge-input {
-  flex: 1;
+/* 신청포인트 공용 캡슐 (충전·환전 캡슐과 동일한 높이 40px) */
+.m-point-capsule {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 auto;
   min-width: 0;
+  height: 40px;
+  padding: 4px 6px 4px 10px;
+  box-sizing: border-box;
 }
 
-.m-point-full {
-  flex: 0 0 auto;
-  min-width: 64px;
-  padding: 0 12px;
-  white-space: nowrap;
-  border: 0;
-  border-radius: 10px;
-  font-family: inherit;
-  font-size: 13px;
+.m-point-capsule .m-mgmt-label {
+  margin: 0;
+  color: #FFFFFF;
+  font-size: 18px;
   font-weight: 800;
-  color: #1a2a44;
-  cursor: pointer;
-  background: linear-gradient(180deg, #ffe08a 0%, #e0b040 100%);
-  box-shadow: 0 1px 0 rgba(255,255,255,0.4) inset, 0 3px 0 #8a6410;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
-.m-point-full:active {
-  transform: translateY(1px);
+/* 캡슐 내부 흰색 입력칸 (.m-charge-input과 동일 스타일) */
+.m-point-capsule .m-charge-input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: #10243f;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 28px;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color-scheme: light;
 }
+
+/* 2. '전액' 일반 파랑 버튼 (.m-charge-account 스타일 상속 + 캡슐 높이 40px 맞춤) */
+.m-point-full-btn {
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 12px;
+  font-size: 18px;
+  font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* 3. 전환내역 카드 내부 테이블 여백 제거 (충전·환전 신청내역과 동일) */
+.m-point-hist-card {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+}
+
+.m-point-hist-card .m-section-card__body {
+  padding: 0;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.m-point-hist-card .m-table-wrap {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.m-point-hist-card .m-table-wrap tbody tr:last-child td {
+  border-bottom: 0;
+}
+
 
 .m-bets-page .m-charge-page-b {
   padding-top: 4px;
@@ -1001,6 +1063,33 @@
   color: #1a2744;
 }
 
+/* Lane fills share --lane-pb-bg / --lane-nb-bg with the bet buttons. */
+.m-bets-table tr.m-bets-row--pb td {
+  background: var(--lane-pb-bg);
+  color: #1a2744;
+}
+
+.m-bets-table tr.m-bets-row--nb td {
+  background: var(--lane-nb-bg);
+  color: #1a2744;
+}
+
+.m-bets-table .m-pick-p { color: var(--pick-p); }
+.m-bets-table .m-pick-b { color: var(--pick-b); }
+.m-bets-table .m-pick-plus { color: var(--pick-plus); }
+
+.m-bets-table th.m-bets-money,
+.m-bets-table td.m-bets-money {
+  text-align: right;
+}
+
+.m-bets-money .m-bets-mq-track.is-fit {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  text-align: right;
+}
+
 .m-bets-pick {
   text-align: center !important;
 }
@@ -1024,8 +1113,8 @@
 }
 
 .m-bets-table--compact col.m-col-round { width: 7.6ch; }
-.m-bets-table--compact col.m-col-pick { width: 5.4em; }
-.m-bets-table--compact col.m-col-result { width: 32px; }
+.m-bets-table--compact col.m-col-pick { width: auto; }
+.m-bets-table--compact col.m-col-result { width: 56px; }
 .m-bets-table--compact col.m-col-amt,
 .m-bets-table--compact col.m-col-win { width: auto; }
 
@@ -1065,52 +1154,47 @@
   max-width: 100%;
 }
 
-/* Result status badges — 24px circle + 14px official icons (Heroicons solid / Lucide) */
+/* Result status badges — equal-size rounded rects (中奖/未中/取消/等待) */
 .m-bets-res {
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
-  min-width: 24px;
-  min-height: 24px;
-  padding: 0;
+  width: 48px;
+  height: 22px;
+  min-width: 48px;
+  min-height: 22px;
+  max-width: 48px;
+  padding: 0 2px;
   border: 0;
-  border-radius: 50%;
+  border-radius: 4px;
   vertical-align: middle;
-  line-height: 0;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
   color: #FFFFFF;
+  cursor: default;
   -webkit-tap-highlight-color: transparent;
 }
 
-.m-bets-res-svg {
-  display: block;
-  width: 14px;
-  height: 14px;
-  flex: 0 0 auto;
-}
-
 .m-bets-res--win {
-  background: linear-gradient(135deg, #10B981 0%, #059669 100%);
-  box-shadow: 0 2px 5px rgba(16, 185, 129, 0.35);
+  background: #22A06B;
 }
 
 .m-bets-res--lose {
-  background: #94A3B8;
-  box-shadow: 0 1px 3px rgba(71, 85, 105, 0.28);
+  background: #E53935;
 }
 
 .m-bets-res--wait {
-  background: #CBD5E1;
-  color: #475569;
-  box-shadow: 0 1px 3px rgba(100, 116, 139, 0.22);
+  background: #8A93A3;
 }
 
 .m-bets-res--cancel {
-  background: #EF4444;
-  box-shadow: 0 2px 5px rgba(239, 68, 68, 0.35);
-  cursor: default;
+  background: #E6B800;
 }
 
 button.m-bets-res--cancel {
@@ -1119,7 +1203,7 @@ button.m-bets-res--cancel {
 }
 
 button.m-bets-res--cancel:active {
-  transform: scale(0.9);
+  transform: scale(0.96);
 }
 
 button.m-bets-res--cancel:disabled {
@@ -1127,13 +1211,15 @@ button.m-bets-res--cancel:disabled {
   cursor: default;
 }
 
-/* 배팅기록 layout: full-bleed shared sheet table */
-.m-app-main:has(#pageHist:not([hidden])) {
+/* 배팅기록 / 당첨내역: title↔table 3px, table↔nav 3px, L/R 2px */
+.m-app-main:has(#pageHist:not([hidden])),
+.m-app-main:has(#pageWins:not([hidden])) {
   overflow: hidden;
-  padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(64px + 3px + env(safe-area-inset-bottom, 0px));
 }
 
-#pageHist:not([hidden]) {
+#pageHist:not([hidden]),
+#pageWins:not([hidden]) {
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
@@ -1141,7 +1227,8 @@ button.m-bets-res--cancel:disabled {
   overflow: hidden;
 }
 
-#pageHist .m-charge-page {
+#pageHist .m-charge-page,
+#pageWins .m-charge-page {
   flex: 1 1 auto;
   min-height: 0;
   padding-bottom: 0;
@@ -1189,23 +1276,47 @@ button.m-bets-res--cancel:disabled {
 }
 
 /* 공용 테이블 다국어 서체 정의 (한국어 / 영어 / 중국어 간체) */
+/* =========================================================
+   다국어 서체 공용 정의 (테이블 + 카드 + 충전계좌요청 버튼)
+   ========================================================= */
 .m-table-wrap > table:lang(ko),
-.m-table:lang(ko) {
+.m-table:lang(ko),
+.m-down-card:lang(ko),
+.m-down-filter-box:lang(ko),
+.m-charge-account:lang(ko),
+.m-inquiry-account:lang(ko) {
   font-family: 'Pretendard', 'Inter', 'Noto Sans SC', 'Noto Sans TC', sans-serif;
 }
 
 .m-table-wrap > table:lang(en),
-.m-table:lang(en) {
+.m-table:lang(en),
+.m-down-card:lang(en),
+.m-down-filter-box:lang(en),
+.m-charge-account:lang(en),
+.m-inquiry-account:lang(en) {
   font-family: 'Inter', 'Pretendard', 'Noto Sans SC', 'Noto Sans TC', sans-serif;
 }
 
 .m-table-wrap > table:lang(zh-CN),
 .m-table-wrap > table:lang(zh),
 .m-table:lang(zh-CN),
-.m-table:lang(zh) {
+.m-table:lang(zh),
+.m-down-card:lang(zh-CN),
+.m-down-card:lang(zh),
+.m-down-filter-box:lang(zh-CN),
+.m-down-filter-box:lang(zh),
+.m-charge-account:lang(zh-CN),
+.m-charge-account:lang(zh),
+.m-inquiry-account:lang(zh-CN),
+.m-inquiry-account:lang(zh) {
   font-family: 'Noto Sans SC', 'Inter', 'Pretendard', 'Noto Sans TC', sans-serif;
 }
 
+/* 카드 내부 라벨과 숫자도 부모 카드의 언어별 서체를 그대로 상속 */
+.m-down-card__label,
+.m-down-card__val {
+  font-family: inherit;
+}
 /* 공용 테이블 헤더 (th) - 높이와 폰트 크기 연동 */
 .m-table-wrap > table thead th,
 .m-table thead th {
@@ -1249,25 +1360,34 @@ button.m-bets-res--cancel:disabled {
    2. 페이지별 세부 스타일
    ========================================================= */
 
-/* [페이지 A] 내역 페이지 (#pageHist) - 좌우 테두리 없는 풀폭 */
-#pageHist .m-charge-page-b {
+/* [페이지 A] 베팅기록 / 당첨내역 — 제목띠 아래 3px, 좌우 2px, 하단 메뉴까지 확장 */
+#pageHist .m-charge-page-b,
+#pageWins .m-charge-page-b {
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  padding: 0;
+  padding: 3px 2px 0;
+  box-sizing: border-box;
 }
 
-#pageHist .m-table-wrap {
-  border-radius: 0;
-  border-left: 0;
-  border-right: 0;
+#pageHist .m-bets-table-wrap,
+#pageWins .m-bets-table-wrap,
+#pageHist .m-table-wrap,
+#pageWins .m-table-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  width: 100%;
+  border-radius: 8px;
+  margin: 0;
 }
 
-#pageHist .m-bets-pb-ball {
-  width: calc(var(--bets-th-h) * 0.78);
-  height: calc(var(--bets-th-h) * 0.78);
-  font-size: calc(var(--bets-th-h) * 0.42);
+#pageHist .m-bets-pb-ball,
+#pageWins .m-bets-pb-ball {
+  width: calc(var(--bets-th-h, 27px) * 0.78);
+  height: calc(var(--bets-th-h, 27px) * 0.78);
+  font-size: calc(var(--bets-th-h, 27px) * 0.42);
 }
 /* 날짜/시간 2줄 표시 스타일 */
 .m-td-dt {
@@ -1299,12 +1419,17 @@ button.m-bets-res--cancel:disabled {
 
 #pageHist .m-mgmt-loading,
 #pageHist .m-mgmt-empty,
-#pageHist .m-charge-empty {
+#pageHist .m-charge-empty,
+#pageWins .m-mgmt-loading,
+#pageWins .m-mgmt-empty,
+#pageWins .m-charge-empty {
   color: #3a5a88 !important;
 }
 
 #pageHist .m-bets-round-day,
-#pageHist .m-bets-pick-ratio {
+#pageHist .m-bets-pick-ratio,
+#pageWins .m-bets-round-day,
+#pageWins .m-bets-pick-ratio {
   color: #3a5a88;
 }
 
@@ -1318,39 +1443,31 @@ button.m-bets-res--cancel:disabled {
 }
 
 .m-bets-mark--p {
-  color: #3b9eff;
+  color: var(--pick-p);
 }
 
 .m-bets-mark--b {
-  color: #ff4d4d;
+  color: var(--pick-b);
 }
 
-/* Chinese 선택: mirrors the bet board game buttons (.m-bet-block.is-pb / .is-nb .m-bet-opt) */
+/* Lane wrapper kept for older markup; color comes from .m-pick-p / .m-pick-b. */
 .m-bets-lane {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-width: 2.2em;
-  margin-bottom: 2px;
-  padding: 3px 7px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 7px;
+  /* margin-bottom: 2px; */
+  /* padding: 3px 7px; */
+  /* border: 1px solid rgba(255, 255, 255, 0.22); */
+  /* border-radius: 7px; */
   font-weight: 900;
   line-height: 1;
   white-space: nowrap;
 }
 
-.m-bets-lane--pb {
-  background: linear-gradient(180deg, #1d6fe0 0%, #0c4eab 100%);
-  color: #fff;
-  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
-  box-shadow: 0 2px 0 #083572, 0 3px 6px rgba(12, 78, 171, 0.4);
-}
-
+.m-bets-lane--pb,
 .m-bets-lane--nb {
-  background: linear-gradient(180deg, #d7ebff 0%, #9ec8f5 100%);
-  color: #0c3f86;
-  box-shadow: 0 2px 0 #6ea0d4;
+  color: inherit;
 }
 
 .m-bets-pick-ratio {
@@ -1384,49 +1501,59 @@ button.m-bets-res--cancel:disabled {
 }
 
 .m-bets-badge {
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 44px;
+  width: 48px;
+  height: 22px;
+  min-width: 48px;
   min-height: 22px;
-  padding: 3px 6px;
+  max-width: 48px;
+  padding: 0 2px;
   border-radius: 4px;
   font-size: 11px;
   font-weight: 800;
   line-height: 1;
   color: #fff;
   vertical-align: middle;
+  white-space: nowrap;
+  overflow: hidden;
 }
 
 .m-bets-badge.is-wait {
-  background: #6b7a90;
+  background: #8A93A3;
 }
 
 .m-bets-badge.is-lose {
-  background: #d64545;
+  background: #E53935;
 }
 
 .m-bets-badge.is-win {
-  background: #2f9e5a;
+  background: #22A06B;
 }
 
 .m-bets-badge.is-cancel {
-  background: #8a8a8a;
+  background: #E6B800;
 }
 
 .m-bets-cancel {
   border: 0;
   margin: 0;
+  padding: 0 2px;
   font-family: inherit;
-  background: linear-gradient(180deg, #ffb347 0%, #f07a12 100%);
-  box-shadow: 0 2px 0 #9a4a06;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  color: #FFFFFF;
+  background: #E6B800;
+  box-shadow: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 
 .m-bets-cancel:active {
-  transform: translateY(1px);
-  box-shadow: 0 1px 0 #9a4a06;
+  transform: scale(0.96);
 }
 
 .m-bets-cancel:disabled {
@@ -1568,72 +1695,215 @@ button.m-bets-res--cancel:disabled {
   padding-bottom: 4px;
 }
 
-.m-down-sum {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-  margin: 0 0 8px;
+/* 전체 페이지 세로 레이아웃 */
+.m-down-page {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  box-sizing: border-box;
 }
 
-.m-down-sum-i {
+/* =========================================================
+   1. 상단 3개 글로시 요약 카드
+   ========================================================= */
+.m-down-sum {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.m-down-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  padding: 7px 4px;
-  border-radius: 8px;
-  background: #0d1626;
-  border: 1px solid rgba(120, 180, 255, 0.35);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  padding: 8px 6px 10px;
+  border-radius: 14px;
+  border: 1.5px solid #80C8FF;
+  background: linear-gradient(180deg, #1E7BE0 0%, #0D4FA3 52%, #062D66 100%);
+  box-shadow:
+    0 4px 10px rgba(6, 36, 84, 0.35),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.55),
+    inset 0 -2px 4px rgba(0, 18, 48, 0.5);
+  color: #FFFFFF;
 }
 
-.m-down-sum-k {
-  font-size: 11px;
-  font-weight: 800;
-  color: rgba(220, 232, 255, 0.85);
-  white-space: nowrap;
+.m-down-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
 }
 
-.m-down-sum-v {
+.m-down-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+}
+.m-down-card__icon img {
+  display: block;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+.m-down-card__label {
   font-size: 15px;
-  font-weight: 900;
-  color: #eef4ff;
-  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  color: #FFFFFF;
+  text-shadow: 0 1px 2px rgba(0, 20, 50, 0.5);
   white-space: nowrap;
+  letter-spacing: -0.03em;
 }
 
-.m-down-sum-i--earned {
-  background: linear-gradient(180deg, #3d8fff 0%, #1a5fd4 55%, #0d4aa8 100%);
+.m-down-card__divider {
+  width: 86%;
+  height: 1px;
+  margin: 6px 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(160, 216, 255, 0.75) 50%, transparent 100%);
 }
 
-.m-down-sum-i--earned .m-down-sum-k {
-  color: #fff;
+.m-down-card__val {
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: #FFFFFF;
+  text-shadow: 0 2px 4px rgba(0, 15, 45, 0.5);
+  font-variant-numeric: tabular-nums;
 }
 
-.m-down-sum-i--earned .m-down-sum-v {
-  color: #ffe14a;
+.m-down-card--earned .m-down-card__val {
+  color: #FFD43B;
 }
 
-.m-down-filter {
-  flex-wrap: wrap;
-  row-gap: 6px;
-  margin-bottom: 8px;
+/* =========================================================
+   하위관리 검색 패널 (유리 질감 외곽 + 내부 공용 캡슐)
+   ========================================================= */
+
+/* 1. 바깥 유리 질감 둥근 사각형 패널 */
+.m-down-filter-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 16px;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  background: linear-gradient(180deg, rgba(235, 247, 255, 0.92) 0%, rgba(208, 234, 255, 0.88) 100%);
+  box-shadow:
+    0 4px 12px rgba(10, 56, 113, 0.18),
+    inset 0 1px 0 #FFFFFF;
 }
 
-.m-down-filter .m-bets-filter-f {
-  flex: 1 1 calc(50% - 3px);
+/* 2. 패널 내부 공용 캡슐(.m-capsule) 크기 및 레이아웃 */
+.m-down-capsule {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 4px 6px 4px 10px;
+  box-sizing: border-box;
 }
 
-.m-down-filter .m-down-filter-uid {
+.m-down-capsule .m-mgmt-label {
+  margin: 0;
+  color: #FFFFFF;
+  font-size: 16px;
+  font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* 3. 캡슐 내부 흰색 입력칸 (충전/베팅내역 캡슐과 100% 동일) */
+.m-down-capsule-in {
   flex: 1 1 0;
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: #10243f;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 28px;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color-scheme: light;
+  outline: none;
 }
 
+.m-down-tilde {
+  color: #FFFFFF;
+  font-weight: 800;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+/* 4. 둘째 줄: 아이디 캡슐 + 검색 버튼 가로 배치 */
+.m-down-search-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.m-down-capsule--uid {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* 5. 검색 버튼 (캡슐 높이 40px 및 둥근 모서리 12px 통일) */
+.m-down-search-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1.5px solid #6BB5FF;
+  background: linear-gradient(180deg, #339AF0 0%, #1864AB 100%);
+  box-shadow: 0 2px 4px rgba(0, 85, 179, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.m-down-search-btn:active {
+  transform: translateY(1px);
+}
+/* =========================================================
+   3. 하단 테이블 컨테이너 (#betsLivePageBody)
+   ========================================================= */
 .m-down-body {
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
 }
+
+/* #betsLivePageBody 안에 렌더링되는 테이블 래퍼가 카드처럼 꽉 차도록 설정 */
+.m-down-body .m-table-wrap,
+.m-down-body .m-bets-table-wrap,
+.m-down-body .m-charge-table-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  border-radius: 14px;
+  border: 1.5px solid #6BB5FF;
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 4px 12px rgba(10, 56, 113, 0.15);
+}
+
 
 .m-down-table-wrap {
   flex: 1 1 auto;
@@ -1698,48 +1968,175 @@ button.m-bets-res--cancel:disabled {
   white-space: nowrap;
   min-height: 0;
 }
-
-.m-inquiry-bar {
+/* =========================================================
+   문의(받은 메시지) 페이지 카드 & 테이블 (신청내역과 동일 스타일)
+   ========================================================= */
+.m-inquiry-card {
+  margin-top: 0;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+}
+
+/* 헤더 바: 왼쪽 배지와 오른쪽 버튼을 양끝 배치 */
+.m-inquiry-card__header {
   justify-content: space-between;
-  gap: 10px;
-  margin: 0 0 10px;
+  padding-right: 6px;
 }
-.m-inquiry-tab {
-  font-size: 13px;
-  font-weight: 800;
-  color: var(--m-label-color);
-  text-shadow: var(--m-text-outline);
-  padding-bottom: 4px;
-  border-bottom: 2px solid #4ea3ff;
-}
-.m-inquiry-account {
-  height: 36px;
-  padding: 0 12px;
-  font-size: 12px;
-  flex: 0 0 auto;
+
+/* 헤더 바 높이(36px)에 맞춰 오른쪽 '충전계좌요청' 버튼 크기 슬림화 */
+.m-inquiry-card__header .m-inquiry-account {
+  height: 29px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 15px;
+  line-height: 26px;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.3) inset, 0 2px 0 #0a3a7a;
   white-space: nowrap;
 }
-.m-inquiry-table-wrap {
-  max-height: min(52vh, 360px);
+
+/* 카드 본문 여백 0으로 제거해 테이블이 테두리에 여백 없이 꽉 참 */
+.m-inquiry-card .m-section-card__body {
+  padding: 0;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
 }
-.m-inquiry-table td.m-inquiry-body {
+
+.m-inquiry-card .m-table-wrap {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.m-inquiry-card .m-table-wrap tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.m-inquiry-table {
+  table-layout: fixed;
+}
+
+.m-inquiry-table-wrap {
+  overflow-x: hidden;
+}
+
+.m-inquiry-table th:nth-child(1) {
+  width: 28%;
+}
+
+.m-inquiry-table th:nth-child(2) {
+  width: 26%;
+}
+
+.m-inquiry-table tbody td.m-inquiry-swipe-cell {
+  height: auto;
+  padding: 0;
+  overflow: hidden;
+}
+
+.m-inquiry-swipe {
+  position: relative;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.m-inquiry-swipe-track {
+  display: grid;
+  grid-template-columns: 28% 26% 1fr;
+  align-items: center;
+  min-height: 36px;
+  background: #ffffff;
+  position: relative;
+  z-index: 1;
+  transform: translateX(0);
+  transition: transform 0.18s ease;
+}
+
+.m-inquiry-table tbody tr.m-inquiry-row:nth-child(4n-1) .m-inquiry-swipe-track {
+  background: #eef6ff;
+}
+
+.m-inquiry-table tbody tr.m-inquiry-row.is-open .m-inquiry-swipe-track {
+  background: #d4ecff;
+}
+
+.m-inquiry-row.is-swiped .m-inquiry-swipe-track {
+  transform: translateX(-56px);
+}
+
+.m-inquiry-from,
+.m-inquiry-date,
+.m-inquiry-title {
+  display: block;
+  min-width: 0;
+  padding: 4px;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.m-inquiry-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+.m-inquiry-table tbody tr.m-inquiry-row {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.m-inquiry-table tbody tr:nth-child(even) {
+  background: transparent;
+}
+
+.m-inquiry-table tbody tr.m-inquiry-row:nth-child(4n-1) {
+  background: rgba(235, 245, 255, 0.55);
+}
+
+.m-inquiry-table tbody tr.m-inquiry-row.is-open {
+  background: rgba(184, 224, 255, 0.45);
+}
+
+.m-inquiry-table tbody tr.m-inquiry-unread .m-inquiry-swipe-track {
+  color: #0a3a7a;
+  font-weight: 800;
+}
+
+.m-inquiry-table tbody tr.m-inquiry-detail td {
+  height: auto;
+  padding: 10px 12px;
   text-align: left;
   white-space: normal;
+  line-height: 1.45;
+  background: #F4F9FF;
+  border-bottom: 1px solid rgba(47, 127, 224, 0.35);
+}
+
+.m-inquiry-table .m-inquiry-meta {
+  font-size: 0.88em;
+  color: #4a658a;
+  margin-bottom: 6px;
+}
+
+.m-inquiry-table .m-inquiry-content {
+  font-size: 0.96em;
+  font-weight: 500;
+  color: #10243f;
   word-break: break-word;
-  max-width: 120px;
 }
-.m-inquiry-table td.m-inquiry-date {
-  white-space: nowrap;
-  font-size: 10px;
-}
-.m-inquiry-unread td {
-  color: #fff6c8;
-}
+
 .m-inquiry-del {
-  width: 32px;
-  height: 32px;
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  width: 28px;
+  height: 28px;
+  margin-top: -14px;
   padding: 0;
   border: 0;
   border-radius: 8px;
@@ -1749,16 +2146,83 @@ button.m-bets-res--cancel:disabled {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  z-index: 0;
 }
+
 .m-inquiry-del svg {
   width: 16px;
   height: 16px;
+  display: block;
+  stroke: #fff;
+  fill: none;
+  overflow: visible;
 }
+
 .m-inquiry-del:active {
   transform: translateY(1px);
 }
 
-.m-notice-table-wrap {
+/* =========================================================
+   공지사항 테이블 전용 세부 스타일 (.m-notice-table)
+   ========================================================= */
+
+/* 1. 컬럼별 너비 배분 (번호 / 제목 / 날짜) */
+.m-notice-table .m-notice-no {
+  width: 44px;
+}
+
+.m-notice-table .m-notice-date {
+  width: 84px;
+}
+
+/* 2. 공지 제목 셀: 중앙 정렬 및 길어질 경우 말줄임(...) 처리 */
+.m-notice-table tbody td.m-notice-title {
+  text-align: center;
+  padding-left: 8px;
+  padding-right: 8px;
+  max-width: 0;              /* 테이블 안에서 text-overflow가 먹히도록 필수 지정 */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 3. 공용 테이블의 짝수 행 줄무늬(nth-child(even)) 보정
+      (공지사항은 1개 글마다 목록행+상세행 2개씩 tr이 있으므로 4n-1 기준으로 줄무늬 적용) */
+.m-notice-table tbody tr:nth-child(even) {
+  background: transparent;
+}
+.m-notice-table tbody tr.m-notice-row:nth-child(4n-1) {
+  background: rgba(235, 245, 255, 0.55);
+}
+.m-notice-table tbody tr.m-notice-row.is-open {
+  background: rgba(184, 224, 255, 0.45);
+}
+
+/* 4. 펼쳐지는 상세 내용 행 (.m-notice-detail) */
+.m-notice-table tbody tr.m-notice-detail td {
+  height: auto;
+  padding: 10px 12px;
+  text-align: left;
+  white-space: normal;       /* 공용 스타일의 nowrap 해제 -> 본문 자동 줄바꿈 */
+  line-height: 1.45;
+  background: #F4F9FF;
+  border-bottom: 1px solid rgba(47, 127, 224, 0.35);
+}
+
+.m-notice-table .m-notice-meta {
+  font-size: 0.88em;
+  color: #4a658a;
+  margin-bottom: 6px;
+}
+
+.m-notice-table .m-notice-content {
+  font-size: 0.96em;
+  font-weight: 500;
+  color: #10243f;
+  word-break: break-word;
+}
+
+/* .m-notice-table-wrap {
   max-height: min(62vh, 440px);
 }
 .m-notice-table th.m-notice-no,
@@ -1815,7 +2279,7 @@ button.m-bets-res--cancel:disabled {
   color: #eef4ff;
   white-space: pre-wrap;
   word-break: break-word;
-}
+} */
 
 @media (max-width: 360px) {
   .m-mgmt-grid { gap: 14px 6px; max-width: 340px; }
@@ -1823,11 +2287,14 @@ button.m-bets-res--cancel:disabled {
   #pageMgmt .m-mgmt-ico {
     --mgmt-ico: clamp(52px, min(16vw, 22cqw), 64px);
   }
-  .m-mgmt-label { font-size: 15px; }
+  .m-mgmt-label {
+    font-size: clamp(12px, 4.5vw, 25px);
+    white-space: nowrap;
+  }
   .m-mgmt-avatar { width: 75px; height: 75px; } /* ~48 × 1.3 */
   .m-mgmt-avatar svg { width: 40px; height: 40px; }
   .m-mgmt-k,
-  .m-mgmt-v { font-size: 20px; min-height: 32px; }
+  .m-mgmt-v { font-size: clamp(12px, 5.5vw, 30px); min-height: 32px; }
   .m-charge-presets { grid-template-columns: repeat(4, 1fr); }
   .m-charge-row { grid-template-columns: 0.5fr 1fr; }
 }
@@ -1870,7 +2337,7 @@ button.m-bets-res--cancel:disabled {
 }
 
 /* Rate capsule: glossy blue pill, white rim, coin + outlined type (ref image). */
-#pageBetsAll .m-bets-roll {
+.m-bets-roll {
   --bets-roll-h: 36px;
   position: relative;
   box-sizing: border-box;
@@ -1921,8 +2388,8 @@ button.m-bets-res--cancel:disabled {
   filter: drop-shadow(0 1px 1px rgba(0, 40, 100, 0.45));
 }
 
-#pageBetsAll .m-bets-roll-k,
-#pageBetsAll .m-bets-roll-v {
+.m-bets-roll-k,
+.m-bets-roll-v {
   display: inline-flex;
   align-items: center;
   flex: 0 0 auto;
@@ -2276,7 +2743,7 @@ button.m-bets-res--cancel:disabled {
   pointer-events: none;
 }
 
-#betsAllFilter .m-bets-capsule-search {
+.m-bets-capsule-search {
   flex: 0 0 40px;
   width: 40px;
   height: 40px;
@@ -2387,13 +2854,13 @@ button.m-bets-res--cancel:disabled {
   border-top: 2px solid rgba(47, 127, 224, 0.28);
 }
 
-#pageBetsAll .m-bets-table tr.m-bets-row--light td {
-  background: #ffffff;
+#pageBetsAll .m-bets-table tr.m-bets-row--pb td {
+  background: var(--lane-pb-bg);
   color: #1a2744;
 }
 
-#pageBetsAll .m-bets-table tr.m-bets-row--dark td {
-  background: #e7f4ff;
+#pageBetsAll .m-bets-table tr.m-bets-row--nb td {
+  background: var(--lane-nb-bg);
   color: #1a2744;
 }
 
@@ -2634,9 +3101,9 @@ button.m-bets-res--cancel:disabled {
   line-height: 1;
 }
 
-#pageBetsAll .m-bets-detail-v--pick .m-bets-mark {
-  font-size: inherit;
-}
+#pageBetsAll .m-bets-detail-v .m-pick-p { color: var(--pick-p); }
+#pageBetsAll .m-bets-detail-v .m-pick-b { color: var(--pick-b); }
+#pageBetsAll .m-bets-detail-v .m-pick-plus { color: var(--pick-plus); }
 
 #pageBetsAll .m-bets-detail-v .m-bets-ball {
   width: calc(var(--bets-detail-row-h) * 0.75);

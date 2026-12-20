@@ -73,7 +73,9 @@
     if (v == null || v === '') return '—';
     var n = Number(v);
     if (!isFinite(n)) return '—';
-    return (Math.round(n * 10) / 10).toFixed(1);
+    /* Keep hundredths (1.97) and drop trailing zeros (3.80 → 3.8). */
+    var text = (Math.round(n * 100) / 100).toFixed(2);
+    return text.replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
   }
 
   function escHtml(s) {
@@ -126,7 +128,11 @@
       return t('betPbLabel') + ' ' + (mode - 30);
     }
     var pair = PICK_KEY[mode];
-    if (pair && pair.length === 3) return t(pair[0]) + ' ' + t(pair[1]) + '+' + t(pair[2]);
+    if (pair && pair.length === 3) {
+      var zhCombo = I18N().zhComboText ? I18N().zhComboText(mode) : null;
+      if (zhCombo) return t(pair[0]) + ' ' + zhCombo;
+      return t(pair[0]) + ' ' + t(pair[1]) + '+' + t(pair[2]);
+    }
     if (pair) return t(pair[0]) + ' ' + t(pair[1]);
     var info = MODE_INFO[mode];
     if (!info) return '';
@@ -429,15 +435,35 @@
       var kind = btn.getAttribute('data-kind');
       var mark = btn.querySelector('[data-role="mark"]');
       if (!mark) return;
+      var mode = parseInt(btn.getAttribute('data-bet-mode'), 10);
+      if (kind !== 'num' && mode >= 1 && mode <= 16 && I18N().pickMarkHtml) {
+        var shared = I18N().pickMarkHtml(mode);
+        if (shared) {
+          mark.innerHTML = shared;
+          return;
+        }
+      }
       var t = function (k) { return I18N().t(k); };
       if (kind === 'odd') mark.textContent = t('betOdd');
       else if (kind === 'even') mark.textContent = t('betEven');
       else if (kind === 'under') mark.textContent = t('betUnder');
       else if (kind === 'over') mark.textContent = t('betOver');
-      else if (kind === 'ou') mark.innerHTML = sideSpan(true, t('betOdd')) + plusSpan() + sideSpan(true, t('betUnder'));
-      else if (kind === 'eu') mark.innerHTML = sideSpan(false, t('betEven')) + plusSpan() + sideSpan(true, t('betUnder'));
-      else if (kind === 'ob') mark.innerHTML = sideSpan(true, t('betOdd')) + plusSpan() + sideSpan(false, t('betOver'));
-      else if (kind === 'eb') mark.innerHTML = sideSpan(false, t('betEven')) + plusSpan() + sideSpan(false, t('betOver'));
+      else if (kind === 'ou' || kind === 'eu' || kind === 'ob' || kind === 'eb') {
+        var zhParts = I18N().zhComboParts ? I18N().zhComboParts(kind) : null;
+        if (zhParts) {
+          mark.innerHTML = sideSpan(zhParts[0] === '蓝', zhParts[0])
+            + plusSpan()
+            + sideSpan(zhParts[1] === '蓝', zhParts[1]);
+        } else if (kind === 'ou') {
+          mark.innerHTML = sideSpan(true, t('betOdd')) + plusSpan() + sideSpan(true, t('betUnder'));
+        } else if (kind === 'eu') {
+          mark.innerHTML = sideSpan(false, t('betEven')) + plusSpan() + sideSpan(true, t('betUnder'));
+        } else if (kind === 'ob') {
+          mark.innerHTML = sideSpan(true, t('betOdd')) + plusSpan() + sideSpan(false, t('betOver'));
+        } else {
+          mark.innerHTML = sideSpan(false, t('betEven')) + plusSpan() + sideSpan(false, t('betOver'));
+        }
+      }
       else if (kind === 'p') mark.textContent = t('markP');
       else if (kind === 'b') mark.textContent = t('markB');
       else if (kind === 'pp') mark.innerHTML = comboMarkHtml(true, true);
@@ -781,18 +807,24 @@
       var countRoom = Math.max(24, live.clientWidth * 0.42);
       countSize = shrinkFont(countWrap, countSize, countRoom);
       var roundEl = $('betLiveRound');
-      if (roundEl) {
-        var roundRoom = Math.max(24, live.clientWidth - countWrap.offsetWidth - 48);
-        /* Round number stays at original scale (match countdown), not 1.4×. */
-        shrinkFont(roundEl, countSize, roundRoom);
-      }
-      if (meta) {
-        var label = meta.querySelector('[data-i18n="betLiveRound"]') || meta.firstElementChild;
-        if (label && label !== roundEl) {
-          /* Label only: 1.4× the former countSize×0.55 size. */
-          var labelSize = Math.max(8, Math.floor(countSize * 0.55 * 1.4));
-          shrinkFont(label, labelSize, Math.max(24, live.clientWidth * 0.28));
+      var label = meta ? (meta.querySelector('[data-i18n="betLiveRound"]') || meta.firstElementChild) : null;
+      if (meta && roundEl && label && label !== roundEl) {
+        var availW = Math.max(24, live.clientWidth - countWrap.offsetWidth - 36);
+        meta.style.whiteSpace = 'nowrap';
+        meta.style.flexWrap = 'nowrap';
+        label.style.whiteSpace = 'nowrap';
+        roundEl.style.whiteSpace = 'nowrap';
+
+        var rSize = countSize;
+        while (rSize > 8) {
+          roundEl.style.fontSize = rSize + 'px';
+          label.style.fontSize = Math.max(8, Math.floor(rSize * 0.77)) + 'px';
+          if (meta.scrollWidth <= availW) break;
+          rSize -= 1;
         }
+      } else if (roundEl) {
+        var roundRoom = Math.max(24, live.clientWidth - countWrap.offsetWidth - 48);
+        shrinkFont(roundEl, countSize, roundRoom);
       }
     }
 

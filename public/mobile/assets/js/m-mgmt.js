@@ -22,6 +22,9 @@
     betsAllPick: 0,
     winsSeq: 0,
     inquirySeq: 0,
+    inquiryOpenId: 0,
+    inquirySwipeId: 0,
+    inquiryDidSwipe: false,
   };
 
   function I18N() { return window.PBGM_I18N; }
@@ -57,6 +60,11 @@
   function modeLabel(mode) {
     var m = parseInt(mode, 10) || 0;
     var t = function (k) { return I18N().t(k); };
+    var zhCombo = I18N().zhComboText ? I18N().zhComboText(m) : null;
+    if (zhCombo) {
+      var lane = (m >= 5 && m <= 8) ? t('betPbLabel') : t('betSumLabel');
+      return lane + ' ' + zhCombo;
+    }
     var P = t('markP') || 'P';
     var B = t('markB') || 'B';
     var map = {
@@ -574,21 +582,43 @@ var html = ''
     var pt = Number(state.member && state.member.point) || 0;
     var html = ''
       + '<div class="m-charge m-point-page-inner">'
-      + '<p class="m-point-have">' + esc(I18N().t('mgmtPointHave')) + ' <strong id="mPointHave">' + esc(fmtPoint(pt)) + '</strong></p>'
-      + '<div class="m-charge-row m-point-amount-row">'
-      + '<label>' + esc(I18N().t('mgmtPointAsk')) + '</label>'
-      + '<div class="m-point-amount-wrap">'
-      + '<input type="text" id="mPointAmount" class="m-charge-input" value="" inputmode="decimal" autocomplete="off" />'
-      + '<button type="button" class="m-point-full" id="mPointFull">' + esc(I18N().t('mgmtPointFull')) + '</button>'
-      + '</div></div>'
-      + '<div class="m-charge-actions">'
-      + '<button type="button" class="m-mgmt-btn m-mgmt-btn--ok" id="mPointSubmit">' + esc(I18N().t('mgmtPointSubmit')) + '</button>'
-      + '<button type="button" class="m-mgmt-btn m-mgmt-btn--danger" id="mPointCancel">' + esc(I18N().t('mgmtCancel')) + '</button>'
+      // 1. 보유 적립포인트 표시
+      + '<div class="m-point-have m-bets-roll">'
+      +   '<img src="assets/icons/coin.svg" class="m-point-have-icon" width="20" height="20" alt="" aria-hidden="true" />'
+      +   '<span class="m-bets-roll-k">' + esc(I18N().t('mgmtPointHave')) + '</span> '
+      +   '<span class="m-bets-roll-v" id="mPointHave">' + esc(fmtPoint(pt)) + '</span>'
       + '</div>'
-      + '<div class="m-charge-table-wrap"><table class="m-charge-table"><thead><tr>'
-      + '<th>' + esc(I18N().t('mgmtPointColAmt')) + '</th>'
-      + '<th>' + esc(I18N().t('mgmtPointColProc')) + '</th>'
-      + '</tr></thead><tbody id="mPointHistBody">';
+      // 2. 신청포인트 공용 캡슐 + 일반 파랑 '전액' 버튼
+      + '<div class="m-point-input-row">'
+      +   '<div class="m-charge-row m-capsule m-charge-capsule m-point-capsule">'
+      +     '<label class="m-mgmt-label" for="mPointAmount">' + esc(I18N().t('mgmtPointAsk')) + '</label>'
+      +     '<input type="text" id="mPointAmount" class="m-charge-input" value="" inputmode="decimal" autocomplete="off" />'
+      +   '</div>'
+      +   '<button type="button" class="m-charge-account m-point-full-btn" id="mPointFull">' + esc(I18N().t('mgmtPointFull')) + '</button>'
+      + '</div>'
+      // 3. 신청완료 / 취소 버튼
+      + '<div class="m-charge-actions">'
+      +   '<button type="button" class="m-mgmt-btn m-mgmt-btn--ok" id="mPointSubmit">' + esc(I18N().t('mgmtPointSubmit')) + '</button>'
+      +   '<button type="button" class="m-mgmt-btn m-mgmt-btn--danger" id="mPointCancel">' + esc(I18N().t('mgmtCancel')) + '</button>'
+      + '</div>'
+      // 4. 전환내역 섹션 카드 + 공용 테이블
+      + '<div class="m-section-card m-charge-hist-card m-point-hist-card">'
+      +   '<div class="m-section-card__header">'
+      +     '<div class="m-section-card__badge">'
+      +       '<span class="m-section-card__icon" aria-hidden="true">'
+      +         '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">'
+      +           '<path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 14H7v-2h10v2zm0-4H7v-2h10v2zm0-4H7V7h10v2z"/>'
+      +         '</svg>'
+      +       '</span>'
+      +       '<span>' + esc(I18N().t('mgmtChargeHist')) + '</span>'
+      +     '</div>'
+      +   '</div>'
+      +   '<div class="m-section-card__body">'
+      +     '<div class="m-table-wrap m-charge-table-wrap"><table class="m-table m-charge-table"><thead><tr>'
+      +     '<th>' + esc(I18N().t('mgmtPointColAmt')) + '</th>'
+      +     '<th>' + esc(I18N().t('mgmtPointColProc')) + '</th>'
+      +     '</tr></thead><tbody id="mPointHistBody">';
+
     if (!rows || !rows.length) {
       html += '<tr><td colspan="2" class="m-charge-empty">' + esc(I18N().t('mgmtHistEmpty')) + '</td></tr>';
     } else {
@@ -596,13 +626,14 @@ var html = ''
         var r = rows[i] || {};
         html += '<tr>'
           + '<td>' + esc((Number(r.amount) || 0).toLocaleString()) + '</td>'
-          + '<td>' + esc(r.processed_at || '-') + '</td>'
+          + '<td class="m-td-dt">' + formatDateTwoLines(r.processed_at) + '</td>'
           + '</tr>';
       }
     }
-    html += '</tbody></table></div></div>';
+    html += '</tbody></table></div></div></div></div>';
     return html;
   }
+
 
   // Points are DECIMAL(14,2) on the server; compare/convert in integer cents to avoid float drift.
   function toCents(n) {
@@ -722,88 +753,38 @@ var html = ''
   function betResultMeta(st) {
     st = parseInt(st, 10) || 0;
     if (st === 1) return { cls: 'is-wait', key: 'mgmtStateWait' };
-    if (st === 2) return { cls: 'is-lose', key: 'mgmtBetMiss' };
-    if (st === 3) return { cls: 'is-win', key: 'mgmtBetHit' };
+    if (st === 2) return { cls: 'is-lose', key: 'mgmtStateLose' };
+    if (st === 3) return { cls: 'is-win', key: 'mgmtStateWin' };
     if (st === 4) return { cls: 'is-cancel', key: 'mgmtStateCancel' };
     return { cls: '', key: '' };
   }
 
-  /* Rooms 1-2 are powerball odd/even and small/big, rooms 3-4 the normal-ball ones; P = 单/小, B = 双/大 */
-  var ZH_PICK = {
-    1: [[1, 'P']], 2: [[1, 'B']], 3: [[2, 'P']], 4: [[2, 'B']],
-    9: [[3, 'P']], 10: [[3, 'B']], 11: [[4, 'P']], 12: [[4, 'B']],
-    5: [[1, 'P'], [2, 'P']], 6: [[1, 'B'], [2, 'P']], 7: [[1, 'P'], [2, 'B']], 8: [[1, 'B'], [2, 'B']],
-    13: [[3, 'P'], [4, 'P']], 14: [[3, 'B'], [4, 'P']], 15: [[3, 'P'], [4, 'B']], 16: [[3, 'B'], [4, 'B']],
-  };
-
-  function betsLiveZhModeHtml(m) {
-    var parts = ZH_PICK[m];
-    if (!parts) return '';
-    var lane = parts[0][0] <= 2 ? 'pb' : 'nb';
-    var txt = parts.map(function (p) {
-      var room = p[0];
-      var isP = p[1] === 'P';
-      var key = (room === 1 || room === 3)
-        ? (isP ? 'betOdd' : 'betEven')
-        : (isP ? 'betUnder' : 'betOver');
-      return I18N().t(key);
-    }).join('+');
-    return '<span class="m-bets-lane m-bets-lane--' + lane + '">' + esc(txt) + '</span>';
-  }
-
   function betsLiveModeHtml(mode) {
     var m = parseInt(mode, 10) || 0;
-    var t = function (k) { return I18N().t(k); };
-    /* Compact pick labels for one-line tables: 1P / 1B / 2P+2B (not 제1번방B). */
-    var P = t('markP') || 'P';
-    var B = t('markB') || 'B';
-    var pSpan = '<span class="m-bets-mark m-bets-mark--p">' + esc(P) + '</span>';
-    var bSpan = '<span class="m-bets-mark m-bets-mark--b">' + esc(B) + '</span>';
-    var combo = {
-      5: '1' + pSpan + '+2' + pSpan,
-      6: '1' + bSpan + '+2' + pSpan,
-      7: '1' + pSpan + '+2' + bSpan,
-      8: '1' + bSpan + '+2' + bSpan,
-      13: '3' + pSpan + '+4' + pSpan,
-      14: '3' + bSpan + '+4' + pSpan,
-      15: '3' + pSpan + '+4' + bSpan,
-      16: '3' + bSpan + '+4' + bSpan,
-    };
-    if (combo[m]) return combo[m];
-    var single = {
-      1: '1' + pSpan,
-      2: '1' + bSpan,
-      3: '2' + pSpan,
-      4: '2' + bSpan,
-      9: '3' + pSpan,
-      10: '3' + bSpan,
-      11: '4' + pSpan,
-      12: '4' + bSpan,
-    };
-    if (single[m]) return single[m];
-    if (I18N().getLang() === 'zh') {
-      var zh = betsLiveZhModeHtml(m);
-      if (zh) return zh;
+    if (I18N().pickMarkHtml) {
+      var html = I18N().pickMarkHtml(m);
+      if (html) return html;
     }
     return esc(modeLabel(m));
   }
 
-  /** HTML for 선택 column (number modes → yellow 3D ball). */
+  /** HTML for 선택 column — same wording as the bet-board buttons. */
   function betsLivePickHtml(row, noRatio) {
     var m = parseInt(row.mode, 10) || 0;
     var ratio = Number(row.ratio);
     var rTxt = (!noRatio && ratio > 0) ? ' [' + (Math.round(ratio * 100) / 100).toString() + ']' : '';
-    if (m >= 30 && m <= 39) {
-      var n = m - 30;
-      return '<span class="m-bets-pick-inner">'
-        + '<span class="m-bets-pb-ball" aria-label="' + n + '">' + n + '</span>'
-        + (rTxt ? '<span class="m-bets-pick-ratio">' + esc(rTxt) + '</span>' : '')
-        + '</span>';
-    }
     return '<span class="m-bets-pick-inner">'
       + betsLiveModeHtml(m)
       + (rTxt ? '<span class="m-bets-pick-ratio">' + esc(rTxt) + '</span>' : '')
       + '</span>';
+  }
+
+  /* Powerball rows (modes 1–8, 30–39) vs normal-ball rows (9–16). */
+  function betRowClass(mode) {
+    var m = parseInt(mode, 10) || 0;
+    if (m >= 9 && m <= 16) return 'm-bets-row--nb';
+    if ((m >= 1 && m <= 8) || (m >= 30 && m <= 39)) return 'm-bets-row--pb';
+    return 'm-bets-row--light';
   }
 
   function stopBetsLivePoll() {
@@ -813,38 +794,26 @@ var html = ''
     }
   }
 
-  /* Official open-source icons (Heroicons v2 solid / Lucide) — not hand-drawn paths. */
-  var ICO_THUMB_UP = '<svg class="m-bets-res-svg" viewBox="0 0 24 24" aria-hidden="true">'
-    + '<path fill="currentColor" d="M7.493 18.5c-.425 0-.82-.236-.975-.632A7.48 7.48 0 0 1 6 15.125c0-1.75.599-3.358 1.602-4.634.151-.192.373-.309.6-.397.473-.183.89-.514 1.212-.924a9.042 9.042 0 0 1 2.861-2.4c.723-.384 1.35-.956 1.653-1.715a4.498 4.498 0 0 0 .322-1.672V2.75A.75.75 0 0 1 15 2a2.25 2.25 0 0 1 2.25 2.25c0 1.152-.26 2.243-.723 3.218-.266.558.107 1.282.725 1.282h3.126c1.026 0 1.945.694 2.054 1.715.045.422.068.85.068 1.285a11.95 11.95 0 0 1-2.649 7.521c-.388.482-.987.729-1.605.729H14.23c-.483 0-.964-.078-1.423-.23l-3.114-1.04a4.501 4.501 0 0 0-1.423-.23h-.777ZM2.331 10.727a11.969 11.969 0 0 0-.831 4.398 12 12 0 0 0 .52 3.507C2.28 19.482 3.105 20 3.994 20H4.9c.445 0 .72-.498.523-.898a8.963 8.963 0 0 1-.924-3.977c0-1.708.476-3.305 1.302-4.666.245-.403-.028-.959-.5-.959H4.25c-.832 0-1.612.453-1.918 1.227Z"/>'
-    + '</svg>';
-  var ICO_THUMB_DOWN = '<svg class="m-bets-res-svg" viewBox="0 0 24 24" aria-hidden="true">'
-    + '<path fill="currentColor" d="M15.73 5.5h1.035A7.465 7.465 0 0 1 18 9.625a7.465 7.465 0 0 1-1.235 4.125h-.148c-.806 0-1.534.446-2.031 1.08a9.04 9.04 0 0 1-2.861 2.4c-.723.384-1.35.956-1.653 1.715a4.499 4.499 0 0 0-.322 1.672v.633A.75.75 0 0 1 9 22a2.25 2.25 0 0 1-2.25-2.25c0-1.152.26-2.243.723-3.218.266-.558-.107-1.282-.725-1.282H3.622c-1.026 0-1.945-.694-2.054-1.715A12.137 12.137 0 0 1 1.5 12.25c0-2.848.992-5.464 2.649-7.521C4.537 4.247 5.136 4 5.754 4H9.77a4.5 4.5 0 0 1 1.423.23l3.114 1.04a4.5 4.5 0 0 0 1.423.23ZM21.669 14.023c.536-1.362.831-2.845.831-4.398 0-1.22-.182-2.398-.52-3.507-.26-.85-1.084-1.368-1.973-1.368H19.1c-.445 0-.72.498-.523.898.591 1.2.924 2.55.924 3.977a8.958 8.958 0 0 1-1.302 4.666c-.245.403.028.959.5.959h1.053c.832 0 1.612-.453 1.918-1.227Z"/>'
-    + '</svg>';
-  var ICO_X = '<svg class="m-bets-res-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
-    + '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'
-    + '</svg>';
-  var ICO_WAIT = '<svg class="m-bets-res-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
-    + '<circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.2 1.8"/>'
-    + '</svg>';
+  /* Equal-size rounded text badges: 中奖 / 未中 / 取消 / 等待 */
+  function resultKindMeta(kind) {
+    if (kind === 'win') return { cls: 'm-bets-res--win', key: 'mgmtStateWin' };
+    if (kind === 'lose') return { cls: 'm-bets-res--lose', key: 'mgmtStateLose' };
+    if (kind === 'cancel') return { cls: 'm-bets-res--cancel', key: 'mgmtStateCancel' };
+    return { cls: 'm-bets-res--wait', key: 'mgmtStateWait' };
+  }
 
   function svgResultIco(kind) {
-    if (kind === 'win') {
-      return '<span class="m-bets-res m-bets-res--win" title="win">' + ICO_THUMB_UP + '</span>';
-    }
-    if (kind === 'lose') {
-      return '<span class="m-bets-res m-bets-res--lose" title="lose">' + ICO_THUMB_DOWN + '</span>';
-    }
-    if (kind === 'cancel') {
-      return '<span class="m-bets-res m-bets-res--cancel" aria-hidden="true">' + ICO_X + '</span>';
-    }
-    return '<span class="m-bets-res m-bets-res--wait" title="wait">' + ICO_WAIT + '</span>';
+    var meta = resultKindMeta(kind);
+    var label = I18N().t(meta.key) || '-';
+    return '<span class="m-bets-res ' + meta.cls + '" title="' + esc(label) + '">' + esc(label) + '</span>';
   }
 
   function cancelResultBtnHtml(betId, busy) {
+    var label = I18N().t('mgmtStateCancel') || I18N().t('histCancel') || '-';
     return '<button type="button" class="m-bets-res m-bets-res--cancel m-bets-cancel" data-bet-id="' + betId + '"'
-      + ' aria-label="' + esc(I18N().t('histCancel')) + '"'
+      + ' aria-label="' + esc(label) + '"'
       + (busy ? ' disabled' : '') + '>'
-      + ICO_X + '</button>';
+      + esc(label) + '</button>';
   }
 
   function moneyMqHtml(txt) {
@@ -914,15 +883,14 @@ var html = ''
       + '<thead><tr>'
       + '<th>' + esc(I18N().t('mgmtBetColRound')) + '</th>'
       + '<th>' + esc(I18N().t('mgmtBetColPick')) + '</th>'
-      + '<th>' + esc(I18N().t('mgmtBetColAmount')) + '</th>'
-      + '<th>' + esc(I18N().t('mgmtBetColWin')) + '</th>'
+      + '<th class="m-bets-money">' + esc(I18N().t('mgmtBetColAmount')) + '</th>'
+      + '<th class="m-bets-money">' + esc(I18N().t('mgmtBetColWin')) + '</th>'
       + '<th>' + esc(I18N().t('mgmtBetColResult')) + '</th>'
       + '</tr></thead><tbody>';
     if (!rows || !rows.length) {
       html += '<tr><td colspan="5" class="m-charge-empty">' + esc(I18N().t('mgmtHistEmpty')) + '</td></tr>';
     } else {
       var prevRound = null;
-      var stripeDark = false;
       for (var i = 0; i < rows.length; i++) {
         var r = rows[i] || {};
         var round = parseInt(r.round, 10) || 0;
@@ -934,10 +902,7 @@ var html = ''
         var st = betResultMeta(r.state);
         var stateN = parseInt(r.state, 10) || 0;
         var winAmt = stateN === 3 ? (Number(r.win_amount) || 0) : 0;
-        if (prevRound != null && prevRound !== round) {
-          stripeDark = !stripeDark;
-        }
-        var trCls = stripeDark ? 'm-bets-row--dark' : 'm-bets-row--light';
+        var trCls = betRowClass(r.mode);
         if (prevRound != null && prevRound !== round) trCls += ' m-bets-sep';
         var betId = parseInt(r.id, 10) || 0;
         var resultHtml;
@@ -959,8 +924,8 @@ var html = ''
         html += '<tr class="' + trCls + '">'
           + '<td class="m-bets-round" data-round="' + round + '">' + esc(roundTxt) + '</td>'
           + '<td class="m-bets-pick">' + betsLivePickHtml(r, compact) + '</td>'
-          + '<td class="m-bets-amt">' + (compact ? moneyMqHtml(amtTxt) : esc(amtTxt)) + '</td>'
-          + '<td class="m-bets-win">' + (compact ? moneyMqHtml(winTxt) : esc(winTxt)) + '</td>'
+          + '<td class="m-bets-money m-bets-amt">' + (compact ? moneyMqHtml(amtTxt) : esc(amtTxt)) + '</td>'
+          + '<td class="m-bets-money m-bets-win">' + (compact ? moneyMqHtml(winTxt) : esc(winTxt)) + '</td>'
           + '<td class="m-bets-result">' + resultHtml + '</td>'
           + '</tr>';
         prevRound = round;
@@ -1145,34 +1110,11 @@ var html = ''
     return parseInt(r && r.state, 10) === 3 ? (Number(r.amount) || 0) : 0;
   }
 
-  /** Settled result letters for the rooms this bet was on (result = r1+r2+r3+r4). */
-  function resultCharsForMode(mode, result) {
-    var s = String(result || '');
-    var m = parseInt(mode, 10) || 0;
-    if (s.length < 4) return '';
-    if (m === 1 || m === 2) return s.charAt(0);
-    if (m === 3 || m === 4) return s.charAt(1);
-    if (m >= 5 && m <= 8) return s.charAt(0) + s.charAt(1);
-    if (m === 9 || m === 10) return s.charAt(2);
-    if (m === 11 || m === 12) return s.charAt(3);
-    if (m >= 13 && m <= 16) return s.charAt(2) + s.charAt(3);
-    return '';
-  }
-
-  function resultBallHtml(ch) {
-    var c = String(ch || '').toUpperCase();
-    if (c !== 'P' && c !== 'B' && c !== 'T') return '';
-    var kind = c === 'P' ? 'p' : (c === 'B' ? 'b' : 't');
-    return '<span class="m-bets-ball m-bets-ball--' + kind + '">' + c + '</span>';
-  }
-
   function betsAllResultHtml(r) {
     var st = parseInt(r && r.state, 10) || 0;
-    var chars = (st === 2 || st === 3) ? resultCharsForMode(r.mode, r.result) : '';
-    if (chars) {
-      var balls = '';
-      for (var i = 0; i < chars.length; i++) balls += resultBallHtml(chars.charAt(i));
-      if (balls) return '<span class="m-bets-balls">' + balls + '</span>';
+    if ((st === 2 || st === 3) && I18N().resultMarkHtml) {
+      var mark = I18N().resultMarkHtml(r.mode, r.result);
+      if (mark) return '<span class="m-bets-pick-inner">' + mark + '</span>';
     }
     if (st === 3) return svgResultIco('win');
     if (st === 2) return svgResultIco('lose');
@@ -1196,26 +1138,22 @@ var html = ''
       + '<th>' + t('mgmtBetColTime') + '</th>'
       + '<th>' + t('mgmtBetColPick') + '</th>'
       + '<th>' + t('mgmtBetColWinResult') + '</th>'
-      + '<th>' + t('mgmtBetColBetAmt') + '</th>'
-      + '<th>' + t('mgmtBetColStakeHit') + '</th>'
+      + '<th class="m-bets-money">' + t('mgmtBetColBetAmt') + '</th>'
+      + '<th class="m-bets-money">' + t('mgmtBetColStakeHit') + '</th>'
       + '<th>' + t('mgmtBetColRatio') + '</th>'
       + '<th>' + t('mgmtBetColPoint') + '</th>'
-      + '<th>' + t('mgmtBetColHitAmt') + '</th>'
+      + '<th class="m-bets-money">' + t('mgmtBetColHitAmt') + '</th>'
       + '</tr></thead><tbody>';
     if (!rows || !rows.length) {
       html += '<tr><td colspan="10" class="m-charge-empty">' + t('mgmtHistEmpty') + '</td></tr>';
     } else {
       var prevRound = null;
-      var stripeDark = false;
       for (var i = 0; i < rows.length; i++) {
         var r = rows[i] || {};
         var round = parseInt(r.round, 10) || 0;
         var winAmt = parseInt(r.state, 10) === 3 ? (Number(r.win_amount) || 0) : 0;
-        if (prevRound != null && prevRound !== round) {
-          stripeDark = !stripeDark;
-        }
         var betId = parseInt(r.id, 10) || 0;
-        var trCls = stripeDark ? 'm-bets-row--dark' : 'm-bets-row--light';
+        var trCls = betRowClass(r.mode);
         if (prevRound != null && prevRound !== round) trCls += ' m-bets-sep';
         if (betId && betId === state.betsAllPick) trCls += ' m-bets-row--pick';
         html += '<tr class="' + trCls + '"' + (betId ? ' data-bet-id="' + betId + '"' : '') + '>'
@@ -1223,12 +1161,12 @@ var html = ''
           + '<td>' + esc(r.uid || state.member.uid || '-') + '</td>'
           + '<td class="m-bets-time">' + fmtBetClock(r.created_at) + '</td>'
           + '<td class="m-bets-pick">' + betsLivePickHtml(r, true) + '</td>'
-          + '<td>' + betsAllResultHtml(r) + '</td>'
-          + '<td class="m-bets-amt">' + esc(fmtMoney(r.amount)) + '</td>'
-          + '<td>' + esc(fmtMoney(stakeHitAmt(r))) + '</td>'
+          + '<td class="m-bets-pick">' + betsAllResultHtml(r) + '</td>'
+          + '<td class="m-bets-money m-bets-amt">' + esc(fmtMoney(r.amount)) + '</td>'
+          + '<td class="m-bets-money">' + esc(fmtMoney(stakeHitAmt(r))) + '</td>'
           + '<td>' + esc(fmtRatio(r.ratio)) + '</td>'
           + '<td>' + esc(fmtPoint(r.point)) + '</td>'
-          + '<td class="m-bets-win">' + esc(fmtMoney(winAmt)) + '</td>'
+          + '<td class="m-bets-money m-bets-win">' + esc(fmtMoney(winAmt)) + '</td>'
           + '</tr>';
         prevRound = round;
       }
@@ -1451,9 +1389,11 @@ var html = ''
   function loadWins() {
     var body = $('winsPageBody');
     if (!body) return;
+    stopBetsCellMarquees(body);
     body.innerHTML = '<p class="m-mgmt-loading">' + esc(I18N().t('mgmtLoading')) + '</p>';
     if (typeof hooks.api !== 'function') {
-      body.innerHTML = renderBetsLiveTable([]);
+      body.innerHTML = renderBetsLiveTable([], { compact: true, resultIcons: true });
+      startBetsCellMarquees(body);
       return;
     }
     var seq = (state.winsSeq || 0) + 1;
@@ -1465,7 +1405,12 @@ var html = ''
         body.innerHTML = '<p class="m-mgmt-empty">' + esc(I18N().t('mgmtLoadFail')) + '</p>';
         return;
       }
-      body.innerHTML = renderBetsLiveTable(Array.isArray(json.data) ? json.data : []);
+      stopBetsCellMarquees(body);
+      body.innerHTML = renderBetsLiveTable(Array.isArray(json.data) ? json.data : [], {
+        compact: true,
+        resultIcons: true,
+      });
+      startBetsCellMarquees(body);
     }, function () {
       if (state.panel !== 'wins' || state.winsSeq !== seq) return;
       body.innerHTML = '<p class="m-mgmt-empty">' + esc(I18N().t('mgmtLoadFail')) + '</p>';
@@ -1495,25 +1440,36 @@ var html = ''
   function renderInquiryTable(rows) {
     var t = function (k) { return esc(I18N().t(k)); };
     var html = ''
-      + '<div class="m-charge-table-wrap m-inquiry-table-wrap"><table class="m-charge-table m-inquiry-table"><thead><tr>'
+      + '<div class="m-table-wrap m-charge-table-wrap m-inquiry-table-wrap">'
+      + '<table class="m-table m-charge-table m-inquiry-table"><thead><tr>'
       + '<th>' + t('mgmtMemoColFrom') + '</th>'
       + '<th>' + t('mgmtMemoColDate') + '</th>'
       + '<th>' + t('mgmtMemoColTitle') + '</th>'
-      + '<th>' + t('mgmtMemoColBody') + '</th>'
-      + '<th></th>'
       + '</tr></thead><tbody>';
     if (!rows || !rows.length) {
-      html += '<tr><td colspan="5" class="m-charge-empty">' + t('mgmtHistEmpty') + '</td></tr>';
+      html += '<tr><td colspan="3" class="m-charge-empty">' + t('mgmtHistEmpty') + '</td></tr>';
     } else {
       for (var i = 0; i < rows.length; i++) {
         var r = rows[i] || {};
         var id = parseInt(r.id, 10) || 0;
-        html += '<tr' + (r.read ? '' : ' class="m-inquiry-unread"') + '>'
-          + '<td>' + esc(r.from || '-') + '</td>'
-          + '<td class="m-inquiry-date">' + esc(r.created_at || '-') + '</td>'
-          + '<td>' + esc(r.title || '-') + '</td>'
-          + '<td class="m-inquiry-body">' + esc(r.content || '-') + '</td>'
-          + '<td><button type="button" class="m-inquiry-del" data-memo-id="' + id + '" aria-label="' + t('mgmtCancel') + '">' + trashIconHtml() + '</button></td>'
+        var open = id > 0 && state.inquiryOpenId === id;
+        var swiped = id > 0 && state.inquirySwipeId === id;
+        var unread = r.read ? '' : ' m-inquiry-unread';
+        html += '<tr class="m-inquiry-row' + unread + (open ? ' is-open' : '') + (swiped ? ' is-swiped' : '') + '" data-inquiry-id="' + id + '"'
+          + ' role="button" tabindex="0" aria-expanded="' + (open ? 'true' : 'false') + '">'
+          + '<td class="m-inquiry-swipe-cell" colspan="3">'
+          + '<div class="m-inquiry-swipe">'
+          + '<div class="m-inquiry-swipe-track">'
+          + '<span class="m-inquiry-from">' + esc(r.from || '-') + '</span>'
+          + '<span class="m-td-dt m-inquiry-date">' + formatDateTwoLines(r.created_at) + '</span>'
+          + '<span class="m-inquiry-title">' + esc(r.title || '-') + '</span>'
+          + '</div>'
+          + '<button type="button" class="m-inquiry-del" data-memo-id="' + id + '" aria-label="' + t('mgmtCancel') + '">' + trashIconHtml() + '</button>'
+          + '</div></td>'
+          + '</tr>'
+          + '<tr class="m-inquiry-detail" data-inquiry-detail="' + id + '"' + (open ? '' : ' hidden') + '>'
+          + '<td colspan="3"><div class="m-inquiry-meta">' + esc(r.created_at || '') + '</div>'
+          + '<div class="m-inquiry-content">' + esc(r.content || '') + '</div></td>'
           + '</tr>';
       }
     }
@@ -1521,9 +1477,139 @@ var html = ''
     return html;
   }
 
+  function toggleInquiryRow(row) {
+    var body = $('inquiryPageBody');
+    if (!body || !row) return;
+    var id = parseInt(row.getAttribute('data-inquiry-id'), 10) || 0;
+    if (id < 1) return;
+    var willOpen = state.inquiryOpenId !== id;
+    $all('.m-inquiry-row', body).forEach(function (r) {
+      var rid = parseInt(r.getAttribute('data-inquiry-id'), 10) || 0;
+      var on = willOpen && rid === id;
+      r.classList.toggle('is-open', on);
+      r.setAttribute('aria-expanded', on ? 'true' : 'false');
+    });
+    $all('.m-inquiry-detail', body).forEach(function (d) {
+      var did = parseInt(d.getAttribute('data-inquiry-detail'), 10) || 0;
+      d.hidden = !(willOpen && did === id);
+    });
+    state.inquiryOpenId = willOpen ? id : 0;
+  }
+
+  function setInquirySwipe(id) {
+    var body = $('inquiryPageBody');
+    state.inquirySwipeId = id > 0 ? id : 0;
+    if (!body) return;
+    $all('.m-inquiry-row', body).forEach(function (row) {
+      var rid = parseInt(row.getAttribute('data-inquiry-id'), 10) || 0;
+      var on = state.inquirySwipeId > 0 && rid === state.inquirySwipeId;
+      row.classList.toggle('is-swiped', on);
+      var track = row.querySelector('.m-inquiry-swipe-track');
+      if (track) track.style.transform = '';
+    });
+  }
+
+  function bindInquirySwipes() {
+    var swipeW = 56;
+    $all('.m-inquiry-row', $('inquiryPageBody')).forEach(function (row) {
+      var track = row.querySelector('.m-inquiry-swipe-track');
+      if (!track) return;
+      var startX = 0;
+      var startY = 0;
+      var dx = 0;
+      var dragging = false;
+      var decided = false;
+      var horizontal = false;
+
+      function point(e) {
+        if (e.touches && e.touches[0]) return e.touches[0];
+        if (e.changedTouches && e.changedTouches[0]) return e.changedTouches[0];
+        return e;
+      }
+
+      function onStart(e) {
+        if (e.target && e.target.closest && e.target.closest('.m-inquiry-del')) return;
+        var p = point(e);
+        startX = p.clientX;
+        startY = p.clientY;
+        dx = 0;
+        dragging = true;
+        decided = false;
+        horizontal = false;
+        state.inquiryDidSwipe = false;
+        track.style.transition = 'none';
+        if (e.pointerId != null && row.setPointerCapture) {
+          try { row.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+      }
+
+      function onMove(e) {
+        if (!dragging) return;
+        var p = point(e);
+        var mx = p.clientX - startX;
+        var my = p.clientY - startY;
+        if (!decided) {
+          if (Math.abs(mx) < 8 && Math.abs(my) < 8) return;
+          decided = true;
+          horizontal = Math.abs(mx) > Math.abs(my);
+        }
+        if (!horizontal) return;
+        if (e.cancelable) e.preventDefault();
+        var base = row.classList.contains('is-swiped') ? -swipeW : 0;
+        dx = Math.max(-swipeW, Math.min(0, base + mx));
+        track.style.transform = 'translateX(' + dx + 'px)';
+        state.inquiryDidSwipe = true;
+      }
+
+      function onEnd() {
+        if (!dragging) return;
+        dragging = false;
+        track.style.transition = '';
+        var id = parseInt(row.getAttribute('data-inquiry-id'), 10) || 0;
+        if (horizontal && dx <= -swipeW * 0.45) {
+          setInquirySwipe(id);
+        } else if (horizontal) {
+          setInquirySwipe(0);
+        } else {
+          track.style.transform = '';
+        }
+      }
+
+      row.addEventListener('pointerdown', onStart);
+      row.addEventListener('pointermove', onMove);
+      row.addEventListener('pointerup', onEnd);
+      row.addEventListener('pointercancel', onEnd);
+    });
+  }
+
+  function bindInquiryRows() {
+    $all('.m-inquiry-row', $('inquiryPageBody')).forEach(function (row) {
+      row.addEventListener('click', function (e) {
+        if (e.target && e.target.closest && e.target.closest('.m-inquiry-del')) return;
+        if (state.inquiryDidSwipe) {
+          state.inquiryDidSwipe = false;
+          return;
+        }
+        if (row.classList.contains('is-swiped')) {
+          setInquirySwipe(0);
+          return;
+        }
+        if (state.inquirySwipeId) setInquirySwipe(0);
+        toggleInquiryRow(row);
+      });
+      row.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleInquiryRow(row);
+        }
+      });
+    });
+  }
+
   function bindInquiryDeletes() {
     $all('[data-memo-id]', $('inquiryPageBody')).forEach(function (btn) {
-      btn.addEventListener('click', function () {
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
         var id = parseInt(btn.getAttribute('data-memo-id'), 10) || 0;
         if (id < 1) return;
         if (!window.confirm(I18N().t('mgmtMemoDeleteConfirm'))) return;
@@ -1563,6 +1649,8 @@ var html = ''
         return;
       }
       body.innerHTML = renderInquiryTable(Array.isArray(json.data) ? json.data : []);
+      bindInquirySwipes();
+      bindInquiryRows();
       bindInquiryDeletes();
     }, function () {
       if (state.panel !== 'inquiry' || state.inquirySeq !== seq) return;
@@ -1575,6 +1663,8 @@ var html = ''
     if (mgmtPanel) mgmtPanel.hidden = true;
     showGrid(true);
     stopBetsLivePoll();
+    state.inquiryOpenId = 0;
+    state.inquirySwipeId = 0;
     state.panel = 'inquiry';
     if (typeof hooks.onNavigate === 'function') hooks.onNavigate('inquiry');
     loadInquiry();
@@ -1582,6 +1672,8 @@ var html = ''
 
   function closeInquiryPage() {
     state.inquirySeq = (state.inquirySeq || 0) + 1;
+    state.inquiryOpenId = 0;
+    state.inquirySwipeId = 0;
     if (state.panel === 'inquiry') state.panel = null;
     if (typeof hooks.onNavigate === 'function') hooks.onNavigate('mgmt');
   }
@@ -1594,7 +1686,8 @@ var html = ''
   function renderNoticeTable(rows) {
     var t = function (k) { return esc(I18N().t(k)); };
     var html = ''
-      + '<div class="m-charge-table-wrap m-notice-table-wrap"><table class="m-charge-table m-notice-table"><thead><tr>'
+      + '<div class="m-table-wrap m-charge-table-wrap m-notice-table-wrap">'
+      + '<table class="m-table m-charge-table m-notice-table"><thead><tr>'
       + '<th class="m-notice-no">' + t('mgmtNoticeColNo') + '</th>'
       + '<th>' + t('mgmtNoticeColTitle') + '</th>'
       + '<th class="m-notice-date">' + t('mgmtNoticeColDate') + '</th>'
@@ -1894,7 +1987,11 @@ var html = ''
       if (state.panel === 'betsAll') state.betsAllSeq = (state.betsAllSeq || 0) + 1;
       if (state.panel === 'betsLive') state.downSeq = (state.downSeq || 0) + 1;
       if (state.panel === 'wins') state.winsSeq = (state.winsSeq || 0) + 1;
-      if (state.panel === 'inquiry') state.inquirySeq = (state.inquirySeq || 0) + 1;
+      if (state.panel === 'inquiry') {
+        state.inquirySeq = (state.inquirySeq || 0) + 1;
+        state.inquiryOpenId = 0;
+        state.inquirySwipeId = 0;
+      }
       if (state.panel === 'notice') {
         state.noticeSeq = (state.noticeSeq || 0) + 1;
         state.noticeOpenId = 0;

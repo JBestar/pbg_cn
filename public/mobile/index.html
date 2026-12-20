@@ -13,8 +13,8 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@500;700;800&family=Noto+Sans+SC:wght@500;700;800&family=Noto+Sans+TC:wght@500;700;800&display=swap" />
   <link rel="stylesheet" href="assets/css/mobile.css?v=3" />
   <link rel="stylesheet" href="assets/css/m-home.css?v=18" />
-  <link rel="stylesheet" href="assets/css/m-bet.css?v=81" />
-  <link rel="stylesheet" href="assets/css/m-mgmt.css?v=67" />
+  <link rel="stylesheet" href="assets/css/m-bet.css?v=82" />
+  <link rel="stylesheet" href="assets/css/m-mgmt.css?v=74" />
 </head>
 <body>
   <div class="m-screen" id="loginShell">
@@ -470,9 +470,13 @@
       <section class="m-page" id="pagePoint" hidden>
         <div class="m-charge-page">
           <header class="m-charge-page-h">
-            <button type="button" class="m-charge-page-back" id="pointPageBack" aria-label="Back">←</button>
-            <h2 class="m-charge-page-title" data-i18n="mgmtPointConvert">마일리지 전환</h2>
-            <button type="button" class="m-charge-page-close" id="pointPageClose" aria-label="Close">×</button>
+            <button type="button" class="m-charge-page-back" id="pointPageBack" aria-label="Back">
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 10H4.8"/><path d="M9.4 5.2 4.8 10l4.6 4.8"/></svg>
+            </button>
+            <h2 class="m-charge-page-title" data-i18n="mgmtPointConvert">포인트전환</h2>
+            <button type="button" class="m-charge-page-close" id="pointPageClose" aria-label="Close">
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 4.6 15.4 15.4M15.4 4.6 4.6 15.4"/></svg>
+            </button>
           </header>
           <div class="m-charge-page-b" id="pointPageBody">
             <p class="m-mgmt-loading" data-i18n="mgmtLoading">불러오는 중…</p>
@@ -483,42 +487,148 @@
       <section class="m-page" id="pageBetsLive" hidden>
         <div class="m-charge-page m-bets-page">
           <header class="m-charge-page-h">
-            <button type="button" class="m-charge-page-back" id="betsLivePageBack" aria-label="Back">←</button>
-            <h2 class="m-charge-page-title" data-i18n="mgmtBetsLive">하부관리</h2>
-            <button type="button" class="m-charge-page-close" id="betsLivePageClose" aria-label="Close">×</button>
+            <button type="button" class="m-charge-page-back" id="betsLivePageBack" aria-label="Back">
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 10H4.8"/><path d="M9.4 5.2 4.8 10l4.6 4.8"/></svg>
+            </button>
+            <h2 class="m-charge-page-title" data-i18n="mgmtBetsLive">하위관리</h2>
+            <button type="button" class="m-charge-page-close" id="betsLivePageClose" aria-label="Close">
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 4.6 15.4 15.4M15.4 4.6 4.6 15.4"/></svg>
+            </button>
           </header>
-          <div class="m-charge-page-b">
+          <div class="m-charge-page-b m-down-page">
+            <!-- 1. 상단 3개 글로시 요약 카드 -->
             <div class="m-down-sum">
-              <div class="m-down-sum-i m-down-sum-i--earned">
-                <span class="m-down-sum-k" data-i18n="downEarned">적립포인트</span>
-                <strong class="m-down-sum-v" id="downEarned">0</strong>
+              <!-- 1. 적립포인트 -->
+              <div class="m-down-card m-down-card--earned">
+                <div class="m-down-card__top">
+                  <span class="m-down-card__icon" aria-hidden="true">
+                    <svg xmlns="http://w3.org" width="24" height="24" viewBox="0 0 128 128">
+                      <defs>
+                        <linearGradient id="coinSide" x1="0%" y1="0%" x2="100%" y2="0%">
+                          <stop offset="0%" stop-color="#C27803"/>
+                          <stop offset="35%" stop-color="#FBBF24"/>
+                          <stop offset="70%" stop-color="#D97706"/>
+                          <stop offset="100%" stop-color="#92400E"/>
+                        </linearGradient>
+                        <linearGradient id="coinTop" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stop-color="#FEF9C3"/>
+                          <stop offset="45%" stop-color="#FACC15"/>
+                          <stop offset="100%" stop-color="#CA8A04"/>
+                        </linearGradient>
+                      </defs>
+
+                      <!-- 뒤쪽 높은 코인 스택 (4층) -->
+                      <path d="M16 88v14c0 7.7 15.2 14 34 14s34-6.3 34-14V88c0 7.7-15.2 14-34 14s-34-6.3-34-14z" fill="url(#coinSide)" stroke="#78350F" stroke-width="3"/>
+                      <path d="M16 70v14c0 7.7 15.2 14 34 14s34-6.3 34-14V70c0 7.7-15.2 14-34 14s-34-6.3-34-14z" fill="url(#coinSide)" stroke="#78350F" stroke-width="3"/>
+                      <path d="M16 52v14c0 7.7 15.2 14 34 14s34-6.3 34-14V52c0 7.7-15.2 14-34 14s-34-6.3-34-14z" fill="url(#coinSide)" stroke="#78350F" stroke-width="3"/>
+                      <path d="M16 34v14c0 7.7 15.2 14 34 14s34-6.3 34-14V34c0 7.7-15.2 14-34 14s-34-6.3-34-14z" fill="url(#coinSide)" stroke="#78350F" stroke-width="3"/>
+                      <ellipse cx="50" cy="34" rx="34" ry="14" fill="url(#coinTop)" stroke="#78350F" stroke-width="3"/>
+                      <ellipse cx="50" cy="34" rx="24" ry="9" fill="none" stroke="#FEF08A" stroke-width="2.5"/>
+
+                      <!-- 앞쪽 오른쪽 코인 스택 (2층) -->
+                      <path d="M52 94v13c0 7.2 13.9 13 31 13s31-5.8 31-13V94c0 7.2-13.9 13-31 13s-31-5.8-31-13z" fill="url(#coinSide)" stroke="#78350F" stroke-width="3"/>
+                      <path d="M52 77v13c0 7.2 13.9 13 31 13s31-5.8 31-13V77c0 7.2-13.9 13-31 13s-31-5.8-31-13z" fill="url(#coinSide)" stroke="#78350F" stroke-width="3"/>
+                      <ellipse cx="83" cy="77" rx="31" ry="13" fill="url(#coinTop)" stroke="#78350F" stroke-width="3"/>
+                      <ellipse cx="83" cy="77" rx="21" ry="8" fill="none" stroke="#FEF08A" stroke-width="2.5"/>
+                    </svg>
+
+
+                  </span>
+                  <span class="m-down-card__label" data-i18n="downEarned">적립포인트</span>
+                </div>
+                <div class="m-down-card__divider"></div>
+                <strong class="m-down-card__val" id="downEarned">0</strong>
               </div>
-              <div class="m-down-sum-i">
-                <span class="m-down-sum-k" data-i18n="downMyPoint">내 포인트</span>
-                <strong class="m-down-sum-v" id="downMyPoint">0</strong>
+
+              <!-- 2. 내 포인트 -->
+              <div class="m-down-card">
+                <div class="m-down-card__top">
+                  <span class="m-down-card__icon" aria-hidden="true">
+                    <img src="assets/icons/gem-stone.svg" width="24" height="24" alt="" />
+                  </span>
+                  <span class="m-down-card__label" data-i18n="downMyPoint">내 포인트</span>
+                </div>
+                <div class="m-down-card__divider"></div>
+                <strong class="m-down-card__val" id="downMyPoint">0</strong>
               </div>
-              <div class="m-down-sum-i">
-                <span class="m-down-sum-k" data-i18n="downMyRate">내 요율</span>
-                <strong class="m-down-sum-v" id="downMyRate">-</strong>
+
+              <!-- 3. 내 요율 -->
+              <div class="m-down-card">
+                <div class="m-down-card__top">
+                  <span class="m-down-card__icon" aria-hidden="true">
+                    <svg xmlns="http://w3.org" width="24" height="24" viewBox="0 0 128 128">
+                      <defs>
+                        <!-- 나머지 기본 조각 (75%): 파란 배경과 선명하게 대조되는 에메랄드 민트 그라데이션 -->
+                        <linearGradient id="pieBase" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stop-color="#6EE7B7"/>
+                          <stop offset="55%" stop-color="#10B981"/>
+                          <stop offset="100%" stop-color="#047857"/>
+                        </linearGradient>
+
+                        <!-- 강조 조각 (25%): 황금/골드 그라데이션 -->
+                        <linearGradient id="pieGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stop-color="#FEF08A"/>
+                          <stop offset="50%" stop-color="#FACC15"/>
+                          <stop offset="100%" stop-color="#D97706"/>
+                        </linearGradient>
+                      </defs>
+
+                      <!-- 1. 기본 조각 (나머지 75% 원형 영역) -->
+                      <path d="M60 68 L60 14 A54 54 0 1 0 114 68 Z"
+                            fill="url(#pieBase)"
+                            stroke="#064E3B"
+                            stroke-width="3.5"
+                            stroke-linejoin="round"/>
+                      <!-- 상단 광택 하이라이트 -->
+                      <path d="M60 68 L60 18 A50 50 0 0 0 15 46 Z"
+                            fill="#A7F3D0"
+                            opacity="0.45"/>
+
+                      <!-- 2. 황금 강조 부채꼴 조각 (오른쪽 위 25%, 살짝 분리되어 강조됨) -->
+                      <g transform="translate(7, -7)">
+                        <path d="M60 68 L60 14 A54 54 0 0 1 114 68 Z"
+                              fill="url(#pieGold)"
+                              stroke="#78350F"
+                              stroke-width="3.5"
+                              stroke-linejoin="round"/>
+                        <!-- 황금 조각 광택 하이라이트 -->
+                        <path d="M60 68 L60 18 A50 50 0 0 1 98 34 Z"
+                              fill="#FEF9C3"
+                              opacity="0.65"/>
+                      </g>
+                    </svg>
+
+
+                  </span>
+                  <span class="m-down-card__label" data-i18n="downMyRate">내 요율</span>
+                </div>
+                <div class="m-down-card__divider"></div>
+                <strong class="m-down-card__val" id="downMyRate">-</strong>
               </div>
             </div>
-            <form class="m-bets-filter m-down-filter" id="downFilter" autocomplete="off">
-              <label class="m-bets-filter-f">
-                <span class="m-bets-filter-k" data-i18n="downPeriod">기간</span>
-                <input type="date" class="m-bets-filter-in" id="downFrom" />
-              </label>
-              <label class="m-bets-filter-f">
-                <span class="m-bets-filter-k">&nbsp;</span>
-                <input type="date" class="m-bets-filter-in" id="downTo" />
-              </label>
-              <label class="m-bets-filter-f m-down-filter-uid">
-                <span class="m-bets-filter-k" data-i18n="downColUid">아이디</span>
-                <input type="text" class="m-bets-filter-in" id="downUid" />
-              </label>
-              <button type="submit" class="m-bets-filter-btn" aria-label="Search">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>
-              </button>
+
+            <!-- 2. 밝은 유리 질감 검색 패널 (기존 form#downFilter 및 input id 그대로 유지) -->
+            <form class="m-down-filter-box" id="downFilter" autocomplete="off">
+              <!-- 첫째 줄: 기간 공용 캡슐 -->
+              <div class="m-capsule m-down-capsule m-down-capsule--period">
+                <span class="m-mgmt-label" data-i18n="downPeriod">기간</span>
+                <input type="date" id="downFrom" class="m-down-capsule-in" />
+                <span class="m-down-tilde">~</span>
+                <input type="date" id="downTo" class="m-down-capsule-in" />
+              </div>
+
+              <!-- 둘째 줄: 아이디 공용 캡슐 + 검색 버튼 -->
+              <div class="m-down-search-row">
+                <div class="m-capsule m-down-capsule m-down-capsule--uid">
+                  <label class="m-mgmt-label" for="downUid" data-i18n="downColUid">아이디</label>
+                  <input type="text" id="downUid" class="m-down-capsule-in" />
+                </div>
+                <button type="submit" class="m-bets-capsule-search" id="downSearch" data-i18n-aria="mgmtSearch" aria-label="검색">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.6" cy="10.6" r="6"></circle><path d="M15.2 15.2 20 20"></path></svg>
+                </button>
+              </div>
             </form>
+            <!-- 3. 하단 테이블 렌더링 영역 (기존 id="betsLivePageBody" 그대로 유지) -->
             <div class="m-down-body" id="betsLivePageBody">
               <p class="m-mgmt-loading" data-i18n="mgmtLoading">불러오는 중…</p>
             </div>
@@ -579,9 +689,13 @@
       <section class="m-page" id="pageWins" hidden>
         <div class="m-charge-page m-bets-page">
           <header class="m-charge-page-h">
-            <button type="button" class="m-charge-page-back" id="winsPageBack" aria-label="Back">←</button>
+            <button type="button" class="m-charge-page-back" id="winsPageBack" aria-label="Back">
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 10H4.8"/><path d="M9.4 5.2 4.8 10l4.6 4.8"/></svg>
+            </button>
             <h2 class="m-charge-page-title" data-i18n="mgmtWinsTitle">당첨내역</h2>
-            <button type="button" class="m-charge-page-close" id="winsPageClose" aria-label="Close">×</button>
+            <button type="button" class="m-charge-page-close" id="winsPageClose" aria-label="Close">
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 4.6 15.4 15.4M15.4 4.6 4.6 15.4"/></svg>
+            </button>
           </header>
           <div class="m-charge-page-b" id="winsPageBody">
             <p class="m-mgmt-loading" data-i18n="mgmtLoading">불러오는 중…</p>
@@ -592,28 +706,67 @@
       <section class="m-page" id="pageInquiry" hidden>
         <div class="m-charge-page m-bets-page">
           <header class="m-charge-page-h">
-            <button type="button" class="m-charge-page-back" id="inquiryPageBack" aria-label="Back">←</button>
-            <h2 class="m-charge-page-title" data-i18n="mgmtInquiryTitle">1대1 상담문의</h2>
-            <button type="button" class="m-charge-page-close" id="inquiryPageClose" aria-label="Close">×</button>
+            <button type="button" class="m-charge-page-back" id="inquiryPageBack" aria-label="Back">
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 10H4.8"/><path d="M9.4 5.2 4.8 10l4.6 4.8"/></svg>
+            </button>
+            <h2 class="m-charge-page-title" data-i18n="mgmtInquiryTitle">1:1문의</h2>
+            <button type="button" class="m-charge-page-close" id="inquiryPageClose" aria-label="Close">
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 4.6 15.4 15.4M15.4 4.6 4.6 15.4"/></svg>
+            </button>
           </header>
           <div class="m-charge-page-b">
-            <div class="m-inquiry-bar">
-              <span class="m-inquiry-tab" data-i18n="mgmtMemoInbox">받은 메시지</span>
-              <button type="button" class="m-charge-account m-inquiry-account" id="inquiryAccount" data-i18n="mgmtChargeAccount">충전계좌요청</button>
-            </div>
-            <div id="inquiryPageBody">
-              <p class="m-mgmt-loading" data-i18n="mgmtLoading">불러오는 중…</p>
+            <!-- 신청내역과 동일한 공용 섹션 카드(.m-section-card) 적용 -->
+            <div class="m-section-card m-inquiry-card">
+              <!-- 상단 헤더: 왼쪽은 짙은 파란 알약 배지('받은 메시지'), 오른쪽은 '충전계좌요청' 버튼 -->
+              <div class="m-section-card__header m-inquiry-card__header">
+                <div class="m-section-card__badge">
+                  <span class="m-section-card__icon" aria-hidden="true">
+                    <!-- 메시지/편지봉투 골드 아이콘 SVG -->
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                      <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/>
+                    </svg>
+                  </span>
+                  <span data-i18n="mgmtMemoInbox">받은 메시지</span>
+                </div>
+
+                <button type="button" class="m-charge-account m-inquiry-account" id="inquiryAccount" data-i18n="mgmtChargeAccount">충전계좌요청</button>
+              </div>
+
+              <!-- 카드 본문: 공용 테이블 래퍼(.m-table-wrap) 및 공용 테이블(.m-table) 적용 -->
+              <div class="m-section-card__body" id="inquiryPageBody">
+                <div class="m-table-wrap m-charge-table-wrap m-inquiry-table-wrap">
+                  <table class="m-table m-charge-table m-inquiry-table">
+                    <thead>
+                      <tr>
+                        <th>보낸이</th>
+                        <th>발송일자</th>
+                        <th>제목</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td colspan="3" class="m-charge-empty">내역이 없습니다</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
             </div>
           </div>
+
         </div>
       </section>
 
       <section class="m-page" id="pageNotice" hidden>
         <div class="m-charge-page m-bets-page">
           <header class="m-charge-page-h">
-            <button type="button" class="m-charge-page-back" id="noticePageBack" aria-label="Back">←</button>
+            <button type="button" class="m-charge-page-back" id="noticePageBack" aria-label="Back">
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 10H4.8"/><path d="M9.4 5.2 4.8 10l4.6 4.8"/></svg>
+            </button>
             <h2 class="m-charge-page-title" data-i18n="mgmtNotice">공지사항</h2>
-            <button type="button" class="m-charge-page-close" id="noticePageClose" aria-label="Close">×</button>
+            <button type="button" class="m-charge-page-close" id="noticePageClose" aria-label="Close">
+              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 4.6 15.4 15.4M15.4 4.6 4.6 15.4"/></svg>
+            </button>
           </header>
           <div class="m-charge-page-b" id="noticePageBody">
             <p class="m-mgmt-loading" data-i18n="mgmtLoading">불러오는 중…</p>
@@ -727,13 +880,13 @@
 
   <div class="m-toast" id="mToast" hidden role="status" aria-live="polite"></div>
 
-  <script src="assets/js/m-i18n.js?v=31"></script>
+  <script src="assets/js/m-i18n.js?v=33"></script>
   <script src="assets/js/m-draws.js?v=3"></script>
   <script src="assets/js/m-nav.js?v=3"></script>
   <script src="assets/js/m-lottery-anim.js?v=17"></script>
-  <script src="assets/js/m-bet.js?v=50"></script>
+  <script src="assets/js/m-bet.js?v=53"></script>
   <script src="assets/js/m-hist.js?v=6"></script>
-  <script src="assets/js/m-mgmt.js?v=35"></script>
+  <script src="assets/js/m-mgmt.js?v=40"></script>
   <script src="assets/js/m-app.js?v=43"></script>
 </body>
 </html>
